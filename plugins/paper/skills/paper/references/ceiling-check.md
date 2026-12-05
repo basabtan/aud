@@ -70,9 +70,27 @@ One of four, with a one or two sentence reason:
 - **Change journal.** The paper is sound but does not fit the target, or the
   target does not meet the ranking that counts.
 
-## 7. Get the author's decision
+## 7. Lock the wording and draft the outline
+
+Only when the verdict is go or go with a narrower claim. Read
+`lock-and-outline.md`, then:
+
+- fill the `samples`, `terms`, `banned` and `watch` parts of
+  `<paper-root>/claims.json` from sections 1 and 2 and from intake B4 and B5,
+  and run `node scripts/check-claims.mjs <paper-root>/claims.json` on it. The
+  `numbers` part waits for results files; delete its placeholder entry;
+- fill `<paper-root>/outline.md`: limits, sections, tables and figures, and
+  what goes to the supplement or is left out.
+
+With "wait for facts" or "change journal", skip this step until the verdict
+changes; a shape drawn for the wrong journal is drawn twice.
+
+## 8. Get the author's decision
 
 Report in plain words (`author-reports.md`): the verdict, the expected ceiling
-against the bar, the facts to request and from whom, and one question. Record
-the decision and date in section 7 of `ceiling.md` and update `handover.md`.
-Do not start the build loop on a verdict the author has not seen.
+against the bar, the facts to request and from whom, and one question. With a
+go verdict, put the outline and the ruled-out wording in the same report, in a
+few lines each, so that one answer settles the verdict, the shape and the
+wording. Record the decision and date in section 7 of `ceiling.md` and at the
+top of `outline.md`, and update `handover.md`. Do not start the build loop on
+a verdict the author has not seen.

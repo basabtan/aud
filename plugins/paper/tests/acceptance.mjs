@@ -13,14 +13,14 @@ const script = name => join(skill, 'scripts', name);
 const run = (name, args) => spawnSync(process.execPath, [script(name), ...args], { encoding: 'utf8' });
 
 // --- topology -------------------------------------------------------------
-const references = ['intake', 'ceiling-check', 'third-party-request', 'rubric', 'reviewer-brief', 'loop-rules', 'release-check', 'author-reports', 'existing-tools'];
-const assets = ['intake', 'ceiling', 'rubric', 'benchmarks', 'requirements', 'versions', 'handover', 'request', 'round-report', 'latest'];
-const scripts = ['new-paper.mjs', 'check-intake.mjs', 'combine-scores.mjs', 'check-references.mjs'];
+const references = ['intake', 'ceiling-check', 'lock-and-outline', 'third-party-request', 'rubric', 'reviewer-brief', 'loop-rules', 'release-check', 'author-reports', 'existing-tools'];
+const assets = ['intake.md', 'ceiling.md', 'claims.json', 'outline.md', 'rubric.md', 'benchmarks.md', 'requirements.md', 'versions.md', 'handover.md', 'request.md', 'round-report.md', 'latest.md'];
+const scripts = ['new-paper.mjs', 'check-intake.mjs', 'combine-scores.mjs', 'check-references.mjs', 'check-claims.mjs'];
 for (const path of [
   join(plugin, '.claude-plugin', 'plugin.json'),
   join(skill, 'SKILL.md'),
   ...references.map(name => join(skill, 'references', `${name}.md`)),
-  ...assets.map(name => join(skill, 'assets', `${name}.md`)),
+  ...assets.map(name => join(skill, 'assets', name)),
   ...scripts.map(script),
 ]) assert.ok(existsSync(path), `missing ${path}`);
 
@@ -41,7 +41,7 @@ assert.match(instructions.split('---')[1], /Not for auditing web pages or applic
 const everything = [
   instructions,
   ...references.map(name => readFileSync(join(skill, 'references', `${name}.md`), 'utf8')),
-  ...assets.map(name => readFileSync(join(skill, 'assets', `${name}.md`), 'utf8')),
+  ...assets.map(name => readFileSync(join(skill, 'assets', name), 'utf8')),
 ].join('\n');
 assert.doesNotMatch(everything, /\bzeal\b|\bKAU\b|alumni|kabli|baders/i, 'skill text names a specific paper, person or site');
 
@@ -50,6 +50,7 @@ const { createPaper, layout } = await import(new URL('../skills/paper/scripts/ne
 const { parseIntake, summarise } = await import(new URL('../skills/paper/scripts/check-intake.mjs', import.meta.url));
 const { combine } = await import(new URL('../skills/paper/scripts/combine-scores.mjs', import.meta.url));
 const { checkReferences, cleanDoi, parseInput, titleMatch } = await import(new URL('../skills/paper/scripts/check-references.mjs', import.meta.url));
+const { checkLock, checkText, phrasePattern, summarise: summariseClaims, validateLock } = await import(new URL('../skills/paper/scripts/check-claims.mjs', import.meta.url));
 
 const scratch = mkdtempSync(join(tmpdir(), 'paper-skill-'));
 try {
@@ -183,8 +184,77 @@ try {
   assert.match(by['no-doi'].problems[0], /No DOI/);
   assert.ok(asked.every(agent => agent && !/@/.test(agent)), 'requests must not carry anyone\'s email address');
   await assert.rejects(checkReferences([{ key: 'x', doi: '10.1/down' }], async () => ({ status: 503, ok: false })), /503/);
+
+  // --- check-claims: the lock, and a text held to it -----------------------
+  const lockPath = join(root, 'claims.json');
+  const template = JSON.parse(readFileSync(lockPath, 'utf8'));
+  assert.ok(validateLock(template).some(problem => /still has TODO/.test(problem)), 'a blank lock must not be usable');
+  assert.equal(run('check-claims.mjs', [lockPath]).status, 2, 'a blank lock must be reported, not passed');
+  assert.ok(readFileSync(join(root, 'outline.md'), 'utf8').includes('Sent to the supplement'), 'outline template lost the supplement table');
+
+  const lock = {
+    paper: 'sample',
+    samples: [
+      { id: 'answered', n: 212, label: 'respondents', source: 'survey.csv, row count' },
+      { id: 'rural', n: 34, label: 'rural respondents', source: 'survey.csv, area = rural' },
+    ],
+    numbers: [
+      { id: 'satisfied', value: '61.3', unit: '%', count: 130, of: 'answered', says: 'share satisfied', source: 'results/table1.csv', interval: ['54.6', '67.7'] },
+      { id: 'mean-score', value: '3.42', says: 'mean score', source: 'results/table1.csv' },
+    ],
+    ignore: ['95', '0.05'],
+    terms: [{ use: 'non-response', not: ['drop-out', 'attrition'] }],
+    banned: [{ phrase: 'caus*', because: 'B5: no causal claim' }, { phrase: 'led to', because: 'B5: no causal claim' }],
+    watch: [{ phrase: 'robust' }],
+  };
+  assert.deepEqual(validateLock(lock), []);
+  assert.deepEqual(checkLock(lock), []);
+  assert.match(checkLock({ ...lock, numbers: [{ ...lock.numbers[0], count: 120 }] })[0].message, /120 of 212 is 56\.6%/);
+  assert.ok(validateLock({ ...lock, numbers: [{ id: 'x', value: '1.0', of: 'nobody', source: 's' }] }).some(problem => /not in the lock/.test(problem)));
+  assert.ok(validateLock({ ...lock, banned: [{ phrase: 'due to' }] }).some(problem => /because/.test(problem)));
+  assert.ok(validateLock({ ...lock, samples: [lock.samples[0], lock.samples[0]] }).some(problem => /used twice/.test(problem)));
+
+  assert.ok(phrasePattern('caus*').test('It was caused by rain'));
+  assert.ok(!phrasePattern('caus*').test('a non-causal reading because of this'));
+
+  const clean = [
+    '## 2.1 Results',
+    'Of the respondents (N = 212), 61.3% (95% CI 54.6 to 67.7) were satisfied; the mean score was 3.42.',
+    'Rural respondents (n = 34) are shown in Table 2.1 and Figure 3.2. Non-response is discussed below (p < 0.05).',
+    'See https://doi.org/10.1234/abc.5.67 for the instrument.',
+    '',
+    'References',
+    '1. A study that caused debate. 45.6% attrition. N = 9.',
+  ].join('\r\n');
+  assert.deepEqual(checkText(lock, clean), [], 'a text that keeps to the lock must be clean');
+
+  const drifted = [
+    'Of the respondents (N = 208), 61.4% were satisfied.',
+    'The programme led',
+    'to higher scores (3.5), a robust result despite attrition.',
+  ].join('\n');
+  const found = checkText(lock, drifted, 'manuscript.txt');
+  assert.deepEqual(found.map(finding => [finding.kind, finding.line]), [
+    ['sample-size', 1], ['number', 1], ['banned', 2], ['term', 3], ['watch', 3], ['number', 3],
+  ].sort((a, b) => a[1] - b[1]));
+  assert.match(found.find(finding => finding.kind === 'banned').message, /"led to" is ruled out: B5: no causal claim/);
+  assert.deepEqual(summariseClaims(found), { faults: 5, toLookAt: 1, clean: false });
+  assert.deepEqual(summariseClaims(found.filter(finding => finding.kind === 'watch')), { faults: 0, toLookAt: 1, clean: true });
+
+  writeFileSync(lockPath, JSON.stringify(lock));
+  const cleanPath = join(root, 'manuscript.txt');
+  const driftedPath = join(root, 'drifted.txt');
+  writeFileSync(cleanPath, clean);
+  writeFileSync(driftedPath, drifted);
+  assert.equal(run('check-claims.mjs', [lockPath]).status, 0, 'a filled lock alone must pass');
+  assert.equal(run('check-claims.mjs', [lockPath, cleanPath]).status, 0);
+  const failed = run('check-claims.mjs', [lockPath, cleanPath, driftedPath, '--json']);
+  assert.equal(failed.status, 1);
+  assert.equal(JSON.parse(failed.stdout).faults, 5);
+  assert.equal(run('check-claims.mjs', [lockPath, join(root, 'missing.txt')]).status, 2);
+  assert.equal(run('check-claims.mjs', [join(root, 'outline.md')]).status, 2, 'a file that is not a lock must be reported');
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
 
-console.log('PASS — paper skill topology, intake gate, score combining and reference check validated.');
+console.log('PASS — paper skill topology, intake gate, score combining, reference check and claims lock validated.');

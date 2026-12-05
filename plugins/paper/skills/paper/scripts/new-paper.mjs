@@ -13,6 +13,8 @@ const assets = join(skillRoot, 'assets');
 export const layout = {
   'intake.md': 'intake.md',
   'ceiling.md': 'ceiling.md',
+  'claims.json': 'claims.json',
+  'outline.md': 'outline.md',
   'rubric.md': 'rubric.md',
   'benchmarks.md': 'benchmarks.md',
   'requirements.md': 'requirements.md',

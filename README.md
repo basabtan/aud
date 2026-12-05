@@ -129,7 +129,12 @@ academic paper in four stages, each ending in a file kept with the paper:
    what, and what "ready" means. `check-intake.mjs` blocks drafting while a
    "needed first" answer is open.
 2. **Ceiling check** — what the evidence can and cannot support, a pre-mortem
-   by fresh reviewers, the request to data holders, and a go or no-go.
+   by fresh reviewers, the request to data holders, and a go or no-go. On a
+   go, two files are written before any prose: `claims.json`, which locks the
+   checked numbers, the exact group names and the wording the design rules
+   out, and `outline.md`, which fixes the sections, their length and what goes
+   to the supplement. `check-claims.mjs` checks every built text against the
+   lock.
 3. **Build loop** — a frozen rubric built from the journal's criteria and the
    matching reporting checklist, three fresh reviewers per round, the middle
    score, a guard that undoes a worse round, and stop rules.
