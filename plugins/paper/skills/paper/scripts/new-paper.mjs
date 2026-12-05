@@ -67,7 +67,9 @@ function main(argv) {
   console.log(`Paper root: ${result.root}`);
   for (const file of result.created) console.log(`  created  ${file}`);
   for (const file of result.kept) console.log(`  kept     ${file} (already there)`);
-  console.log(result.created.length ? 'Next: fill intake.md, then run check-intake.mjs.' : 'Nothing to create.');
+  if (!result.created.length) console.log('Nothing to create.');
+  else if (result.created.includes('intake.md')) console.log('Next: fill intake.md, then run check-intake.mjs.');
+  else console.log('Next: the new files are blank templates. See "Pick the stage" in SKILL.md for when each is filled.');
   return 0;
 }
 

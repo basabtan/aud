@@ -20,15 +20,18 @@ From the journal's own rules, tightened to the benchmark range in round 0.
 
 ## Sections
 
-| Section | What it must do, in one line | Words | Claims and numbers it carries (ids from claims.json) | Tables and figures |
-|---|---|---|---|---|
-| Abstract | TODO | | | none |
-| Introduction | TODO | | | |
-| Methods | TODO | | | |
-| Results | TODO | | | |
-| Discussion | TODO | | | |
-| Limitations | TODO | | | |
-| Conclusion | TODO | | | |
+Claims are named by their place in intake B4 (B4-1, B4-2); numbers by their id
+in claims.json, added as they are locked.
+
+| Section | What it must do, in one line | Words | Claims and numbers it carries | Tables and figures | Written by someone else, or waiting for |
+|---|---|---|---|---|---|
+| Abstract | TODO | | | none | |
+| Introduction | TODO | | | | |
+| Methods | TODO | | | | |
+| Results | TODO | | | | |
+| Discussion | TODO | | | | |
+| Limitations | TODO | | | | |
+| Conclusion | TODO | | | | |
 
 ## Tables and figures
 

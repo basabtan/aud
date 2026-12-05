@@ -50,7 +50,7 @@ const { createPaper, layout } = await import(new URL('../skills/paper/scripts/ne
 const { parseIntake, summarise } = await import(new URL('../skills/paper/scripts/check-intake.mjs', import.meta.url));
 const { combine } = await import(new URL('../skills/paper/scripts/combine-scores.mjs', import.meta.url));
 const { checkReferences, cleanDoi, parseInput, titleMatch } = await import(new URL('../skills/paper/scripts/check-references.mjs', import.meta.url));
-const { checkLock, checkText, phrasePattern, summarise: summariseClaims, validateLock } = await import(new URL('../skills/paper/scripts/check-claims.mjs', import.meta.url));
+const { checkLock, checkText, phrasePattern, referenceLines, summarise: summariseClaims, validateLock } = await import(new URL('../skills/paper/scripts/check-claims.mjs', import.meta.url));
 
 const scratch = mkdtempSync(join(tmpdir(), 'paper-skill-'));
 try {
@@ -62,6 +62,10 @@ try {
   writeFileSync(join(root, 'handover.md'), 'my notes\n');
   const second = createPaper(root);
   assert.equal(second.created.length, 0, 'second run must create nothing');
+  rmSync(join(root, 'outline.md'));
+  const upgrade = run('new-paper.mjs', ['--root', root]);
+  assert.match(upgrade.stdout, /created\s+outline\.md/);
+  assert.doesNotMatch(upgrade.stdout, /fill intake\.md/, 'an existing paper must not be told to start the intake again');
   assert.equal(readFileSync(join(root, 'handover.md'), 'utf8'), 'my notes\n', 'an existing file was overwritten');
   assert.throws(() => createPaper(join(skill, 'assets', 'x')), /cannot live inside the skill/);
   assert.equal(run('new-paper.mjs', []).status, 2, 'new-paper without --root must fail');
@@ -215,6 +219,7 @@ try {
   assert.ok(validateLock({ ...lock, samples: [lock.samples[0], lock.samples[0]] }).some(problem => /used twice/.test(problem)));
 
   assert.ok(phrasePattern('caus*').test('It was caused by rain'));
+  assert.ok(phrasePattern('caus*').test('heat-caused shortages'));
   assert.ok(!phrasePattern('caus*').test('a non-causal reading because of this'));
 
   const clean = [
@@ -240,6 +245,31 @@ try {
   assert.match(found.find(finding => finding.kind === 'banned').message, /"led to" is ruled out: B5: no causal claim/);
   assert.deepEqual(summariseClaims(found), { faults: 5, toLookAt: 1, clean: false });
   assert.deepEqual(summariseClaims(found.filter(finding => finding.kind === 'watch')), { faults: 0, toLookAt: 1, clean: true });
+
+  // one paragraph per line: the excerpt shows the fault, not the paragraph's opening
+  const longLine = `${'Filler words that say nothing at all. '.repeat(8)}In the end 61.4% were satisfied.`;
+  assert.match(checkText(lock, longLine)[0].excerpt, /61\.4% were satisfied/);
+
+  // a wrapped line that starts with a number is a result; a numbered heading is not
+  const wrapped = ['Satisfaction stood at', '41.7 per cent of respondents, and the mean was', '3.9 on the scale.', '2.1 Setting and sample'].join('\n');
+  assert.deepEqual(checkText(lock, wrapped).map(finding => finding.found), ['41.7 per cent', '3.9']);
+
+  // both ends of a range are percentages
+  assert.deepEqual(checkText(lock, 'Between 30 and 45% agreed.').map(finding => finding.found), ['30', '45%']);
+
+  // a sentence that denies the ruled-out thing is listed, not failed
+  const denied = checkText(lock, 'This design cannot show what causes dissatisfaction. Low income causes it.');
+  assert.deepEqual(denied.map(finding => finding.kind), ['watch', 'banned']);
+  assert.match(denied[0].message, /seems to deny it/);
+
+  // a watch word can say what to check
+  assert.match(checkText({ ...lock, watch: [{ phrase: 'measured', note: 'say who measured it.' }] }, 'Flow was measured daily.')[0].message, /say who measured it/);
+
+  // tables placed after the reference list are still checked; the list is not
+  const tablesLast = ['Results follow.', '', '## References', '1. A paper that caused debate. 45.6% of N = 9.', '2. Another, 12.5%.', '', 'Table 2. Satisfaction: 99.9%, N = 500.'].join('\r\n');
+  assert.deepEqual(referenceLines(tablesLast), { from: 3, to: 6 });
+  assert.deepEqual(checkText(lock, tablesLast).map(finding => [finding.kind, finding.line]), [['sample-size', 7], ['number', 7]]);
+  assert.equal(referenceLines('No list here.'), null);
 
   writeFileSync(lockPath, JSON.stringify(lock));
   const cleanPath = join(root, 'manuscript.txt');

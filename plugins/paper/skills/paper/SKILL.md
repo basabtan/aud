@@ -39,6 +39,8 @@ from `assets/` and never overwrites a file that exists.
   requirements.md    the journal's own checklist, item by item
   versions.md        the only list of versions, from every tool
   handover.md        running state, open limits, AI-use log
+  analysis/          the scripts that compute results (made when first needed)
+  results/           the files those scripts produce; every number traces here
   requests/          questions sent to other people, and their replies
   audits/
     YYYY-MM-DD-round-N/    reviewer reports, score, round report

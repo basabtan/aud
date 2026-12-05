@@ -13,11 +13,23 @@ const isNumeric = value => (typeof value === 'number' || (typeof value === 'stri
 const toNumber = value => Number(String(value).replace(/,/g, ''));
 const decimalsOf = value => (String(value).split('.')[1] ?? '').length;
 
-// A phrase matches whole words, across line breaks. A trailing * stands for
-// any ending: "caus*" matches cause, causes, caused and causal.
+// A phrase matches whole words, across line breaks. A * stands for any
+// ending: "caus*" matches cause, causes, caused and causal, also inside
+// "heat-caused". A word that starts "non-" is left alone ("non-causal").
 export function phrasePattern(phrase) {
   const words = phrase.trim().split(/\s+/).map(word => escapeRegExp(word).replace(/\\\*/g, '\\w*'));
-  return new RegExp(`(?<![\\w-])${words.join('\\s+')}(?![\\w-])`, 'gi');
+  return new RegExp(`(?<!\\w)(?<!\\bnon-)${words.join('\\s+')}(?!\\w)`, 'gi');
+}
+
+const denial = /\b(?:not|no|cannot|can't|never|neither|nor|without|unable|rather than)\b/i;
+
+// The sentence around a position, to see whether it denies what it names.
+function sentenceAround(text, index) {
+  const before = text.slice(0, index);
+  const starts = [...before.matchAll(/[.!?]\s+|\n\s*\n/g)];
+  const start = starts.length ? starts.at(-1).index + starts.at(-1)[0].length : 0;
+  const after = /[.!?](?:\s|$)|\n\s*\n/.exec(text.slice(index));
+  return text.slice(start, after ? index + after.index : text.length);
 }
 
 // Returns a list of reasons the lock cannot be used. Empty means usable.
@@ -99,25 +111,56 @@ export function checkLock(lock) {
 
 const blank = match => match.replace(/[^\n]/g, ' ');
 
-// The reference list holds other people's titles and numbers; stop before it.
-function body(text) {
-  const heading = /^[ \t]*(?:#+[ \t]*)?(?:\d+\.?[ \t]+)?(?:references|bibliography|works cited)[ \t]*$/im.exec(text);
-  return heading ? text.slice(0, heading.index) : text;
+const referenceHeading = /^[ \t]*(?:#+[ \t]*)?(?:\d+\.?[ \t]+)?(?:references|bibliography|works cited)[ \t]*$/i;
+const afterReferences = /^[ \t]*(?:#+[ \t]*\S|(?:Tables?|Figures?|Figs?\.?|Appendix|Appendices|Supplement\w*|Supporting)\b)/i;
+
+// The reference list holds other people's titles and numbers, so it is not
+// checked. It runs from its heading to the next heading, table or figure.
+// Returns the first and last line skipped, or null when there is no list.
+export function referenceLines(text) {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const from = lines.findIndex(line => referenceHeading.test(line));
+  if (from < 0) return null;
+  let to = lines.length - 1;
+  for (let index = from + 1; index < lines.length; index += 1) {
+    if (afterReferences.test(lines[index])) {
+      to = index - 1;
+      break;
+    }
+  }
+  return { from: from + 1, to: to + 1 };
+}
+
+function withoutReferences(text) {
+  const span = referenceLines(text);
+  if (!span) return text;
+  return text.split('\n').map((line, index) => (index + 1 >= span.from && index + 1 <= span.to ? blank(line) : line)).join('\n');
+}
+
+// A line such as "2.1 Setting" is a numbered heading; "41.7 per cent of
+// households" at the start of a wrapped line is not.
+function maskHeadingNumber(line) {
+  const match = /^([ \t]*(?:#+[ \t]*)?)(\d+(?:\.\d+)+\.?)([ \t]+)(.*)$/.exec(line);
+  if (!match) return line;
+  const rest = match[4].trim();
+  const heading = match[1].includes('#')
+    || (/^[A-Z]/.test(rest) && rest.split(/\s+/).length <= 8 && !/[.!?,;:]$/.test(rest) && !/[%\d]/.test(rest));
+  return heading ? `${match[1]}${' '.repeat(match[2].length)}${match[3]}${match[4]}` : line;
 }
 
 // Numbers that are labels and not results: links, DOIs, heading and table
 // numbers, version-like strings.
 function maskLabels(text) {
   return text
+    .split('\n').map(maskHeadingNumber).join('\n')
     .replace(/https?:\/\/\S+|\b10\.\d{4,9}\/\S+/g, blank)
-    .replace(/^[ \t]*(?:#+[ \t]*)?\d+(?:\.\d+)+\.?(?=[ \t])/gm, blank)
     .replace(/\b(?:Tables?|Figures?|Figs?\.?|Sections?|Appendix|Appendices|Equations?|Eqs?\.?|Chapters?)\s+S?\d+(?:\.\d+)*/gi, blank)
     .replace(/(?<![\w.])\d+(?:\.\d+){2,}/g, blank);
 }
 
 export function checkText(lock, text, file = 'text') {
   const findings = [];
-  const content = body(text.replace(/\r\n?/g, '\n'));
+  const content = withoutReferences(text.replace(/\r\n?/g, '\n'));
   const lineStarts = [0];
   for (let index = 0; index < content.length; index += 1) if (content[index] === '\n') lineStarts.push(index + 1);
   const lineOf = index => {
@@ -130,18 +173,24 @@ export function checkText(lock, text, file = 'text') {
     }
     return low + 1;
   };
-  const excerptAt = index => {
-    const line = lineOf(index);
-    const end = line < lineStarts.length ? lineStarts[line] - 1 : content.length;
-    const whole = content.slice(lineStarts[line - 1], end).trim();
-    return whole.length > 160 ? `${whole.slice(0, 157)}...` : whole;
+  // the words around the fault, not the start of a long line
+  const excerptAt = (index, length) => {
+    const from = Math.max(0, index - 70);
+    const to = Math.min(content.length, index + length + 70);
+    const piece = content.slice(from, to).replace(/\s+/g, ' ').trim();
+    return `${content.slice(0, from).trim() ? '...' : ''}${piece}${content.slice(to).trim() ? '...' : ''}`;
   };
-  const add = (kind, index, found, message) => findings.push({ kind, file, line: lineOf(index), found, message, excerpt: excerptAt(index) });
+  const add = (kind, index, found, message) => findings.push({ kind, file, line: lineOf(index), found, message, excerpt: excerptAt(index, found.length) });
 
   // wording
   for (const entry of lock.banned ?? []) {
     for (const match of content.matchAll(phrasePattern(entry.phrase))) {
-      add('banned', match.index, match[0], `"${match[0].replace(/\s+/g, ' ')}" is ruled out: ${entry.because}`);
+      const word = match[0].replace(/\s+/g, ' ');
+      if (denial.test(sentenceAround(content, match.index))) {
+        add('watch', match.index, match[0], `"${word}" is ruled out (${entry.because}), but this sentence seems to deny it. Check that it does.`);
+      } else {
+        add('banned', match.index, match[0], `"${word}" is ruled out: ${entry.because}`);
+      }
     }
   }
   for (const term of lock.terms ?? []) {
@@ -153,7 +202,7 @@ export function checkText(lock, text, file = 'text') {
   }
   for (const entry of lock.watch ?? []) {
     for (const match of content.matchAll(phrasePattern(entry.phrase))) {
-      add('watch', match.index, match[0], `"${match[0].replace(/\s+/g, ' ')}": check that a result stands behind this word.`);
+      add('watch', match.index, match[0], `"${match[0].replace(/\s+/g, ' ')}": ${entry.note ?? 'check that a result stands behind this word.'}`);
     }
   }
 
@@ -171,6 +220,10 @@ export function checkText(lock, text, file = 'text') {
   const sizeList = [...sizes].sort((a, b) => a - b).join(', ') || 'none';
   for (const match of numbers.matchAll(/(?<![A-Za-z])[Nn]\s*=\s*(\d[\d,]*)/g)) {
     if (!sizes.has(toNumber(match[1]))) add('sample-size', match.index, match[0], `${match[0].replace(/\s+/g, ' ')} is not a locked sample size or count (locked: ${sizeList}).`);
+  }
+  // "between 30 and 45%": the first figure of a range is a percentage too
+  for (const match of numbers.matchAll(/(?<![\w.,])(\d{1,3})\s*(?:to|and|or|-|–|—)\s*\d[\d,]*(?:\.\d+)?\s*(?:%|percent\b|per\s+cent\b)/gi)) {
+    if (toNumber(match[1]) <= 100 && !values.has(toNumber(match[1]))) add('number', match.index, match[1], `${match[1]}% is not in the lock.`);
   }
   const percent = /(?<![\w.,])(\d[\d,]*(?:\.\d+)?)\s*(?:%|percent\b|per\s+cent\b)/gi;
   for (const match of numbers.matchAll(percent)) {
@@ -217,13 +270,15 @@ function main(argv) {
     return 2;
   }
 
+  const texts = textPaths.map(path => ({ file: basename(path), text: readFileSync(path, 'utf8') }));
   const findings = [
     ...checkLock(lock).map(finding => ({ ...finding, file: basename(lockPath) })),
-    ...textPaths.flatMap(path => checkText(lock, readFileSync(path, 'utf8'), basename(path))),
+    ...texts.flatMap(({ file, text }) => checkText(lock, text, file)),
   ];
+  const notChecked = texts.map(({ file, text }) => ({ file, lines: referenceLines(text) })).filter(entry => entry.lines);
   const summary = summarise(findings);
   if (json) {
-    console.log(JSON.stringify({ ...summary, files: textPaths.map(path => basename(path)), findings }, null, 2));
+    console.log(JSON.stringify({ ...summary, files: texts.map(({ file }) => file), notChecked, findings }, null, 2));
     return summary.clean ? 0 : 1;
   }
 
@@ -240,6 +295,7 @@ function main(argv) {
     console.log(`  ${where}${finding.kind === 'watch' ? 'look at' : 'FAULT  '}  ${finding.message}`);
     if (finding.excerpt) console.log(`            > ${finding.excerpt}`);
   }
+  for (const { file, lines } of notChecked) console.log(`\n${file}: reference list not checked (lines ${lines.from} to ${lines.to}).`);
   console.log(`\n${summary.faults} fault${summary.faults === 1 ? '' : 's'}, ${summary.toLookAt} word${summary.toLookAt === 1 ? '' : 's'} to look at.`);
   return summary.clean ? 0 : 1;
 }
