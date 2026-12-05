@@ -18,7 +18,7 @@ pick up exactly where the last one stopped.
 | Stage | Question it answers | Ends in |
 |---|---|---|
 | 1. Intake | What are we building, for whom, with what, and who does what? | `intake.md` |
-| 2. Ceiling check | What can this evidence support, and how good can the paper get? | `ceiling.md` |
+| 2. Ceiling check | What can this evidence support, how good can the paper get, and what shape will it take? | `ceiling.md`, `claims.json`, `outline.md` |
 | 3. Build loop | Is this version better than the last accepted one? | `audits/YYYY-MM-DD-round-N/` |
 | 4. Release check | Is every claim backed, and what is left for the author? | `audits/YYYY-MM-DD-release/` |
 
@@ -32,11 +32,15 @@ from `assets/` and never overwrites a file that exists.
 <paper-root>/
   intake.md          the one-page sheet, filled once
   ceiling.md         what the evidence supports, and the go or no-go
+  claims.json        the lock: checked numbers, exact group names, wording ruled out
+  outline.md         sections, word budgets, main text or supplement
   rubric.md          dimensions, weights and anchors, frozen before round 0
   benchmarks.md      five recent papers from the target journal
   requirements.md    the journal's own checklist, item by item
   versions.md        the only list of versions, from every tool
   handover.md        running state, open limits, AI-use log
+  analysis/          the scripts that compute results (made when first needed)
+  results/           the files those scripts produce; every number traces here
   requests/          questions sent to other people, and their replies
   audits/
     YYYY-MM-DD-round-N/    reviewer reports, score, round report
@@ -57,6 +61,7 @@ paper stands. Then:
 |---|---|
 | No `intake.md`, or `scripts/check-intake.mjs` reports open "needed first" items | Stage 1 |
 | Intake complete, no verdict in `ceiling.md` | Stage 2 |
+| Verdict is go, but `claims.json` or `outline.md` is still a blank template | Stage 2, last step |
 | Ceiling verdict is go, the author wants the paper improved | Stage 3 |
 | The author asks "is it ready?" or wants to submit | Stage 4 |
 | A version arrives from another tool | "A version made elsewhere", below |
@@ -93,6 +98,16 @@ wait for facts, or change journal. And the request to whoever holds the missing
 facts (`references/third-party-request.md`), sent now, because replies take
 days and rounds take minutes.
 
+When the verdict is go, two more files are written before any prose
+(`references/lock-and-outline.md`). `claims.json` locks the exact name and
+size of each group, the one term for each thing, and the wording the design
+rules out; checked numbers are added to it as the analysis produces them.
+`outline.md` fixes what each section is for, how long it may be, and what goes
+to the supplement. Show both with the verdict, so one yes from the author
+covers all three. Prose that drifts from its numbers and papers that grow and
+are then trimmed are two of the commonest ways to lose rounds; both are
+settled here.
+
 ## Stage 3 — Build loop
 
 Read `references/rubric.md` once to set up round 0, then
@@ -101,7 +116,8 @@ unchanged for every reviewer.
 
 The shape of a round: three fresh reviewers who see only the review bundle;
 `node scripts/combine-scores.mjs` takes the middle score per dimension; fix by
-points at stake; build; check numbers and references; guard; record. The rules
+points at stake; build; check the text against the lock
+(`node scripts/check-claims.mjs`), then numbers and references; guard; record. The rules
 file covers the parts that are easy to get wrong: when new numbers are allowed,
 why every addition needs an equal cut, what the guard may and may not undo, and
 when to stop.
@@ -166,6 +182,8 @@ Assume the author is an expert in the subject and not a programmer.
   to ask the rest once.
 - `references/ceiling-check.md` — evidence inventory, claim tests, pre-mortem
   review, caps and verdict.
+- `references/lock-and-outline.md` — filling `claims.json` and `outline.md`
+  before any prose, checking text against the lock, and when either may change.
 - `references/third-party-request.md` — asking data holders: few questions,
   their language, a reason for each, a tested way back.
 - `references/rubric.md` — building the fixed rubric, benchmarks and
@@ -185,3 +203,6 @@ Assume the author is an expert in the subject and not a programmer.
   against the accepted version.
 - `scripts/check-references.mjs` — confirm each DOI exists, matches its title
   and has no retraction notice.
+- `scripts/check-claims.mjs` — check the lock, and a text against it: sample
+  sizes, percentages and decimals not in the lock, replaced terms, ruled-out
+  wording.

@@ -26,11 +26,16 @@ table, figure or results file behind it. Then check three things:
 - it is stated no more strongly than its weakest sensitivity check;
 - where it rests on an unverified input, the text beside it says so.
 
-A claim with no row to point to is removed or reworded.
+A claim with no row to point to is removed or reworded. Every number in a
+ledger sentence has an entry in `claims.json`; give its id in the row.
 
 ## 3. Numbers and references
 
 - The number checker passes on the final built files.
+- `check-claims.mjs` reports no faults on the final text and supplement, and
+  each watch word it lists has been looked at.
+- The built paper matches `outline.md`: sections, limits, and what sits in the
+  supplement.
 - `check-references.mjs` passes: every DOI resolves, titles match, no
   retraction notices. For each reference added during the loop, the sentence
   citing it has been compared with what the source actually says.

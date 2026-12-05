@@ -12,6 +12,10 @@ independent versions.
   (intake sheet, ceiling check, build loop, release check) with templates and
   four small scripts. It is independent of the `aud` orchestrator and does not
   change the framework version.
+- `paper` plugin (0.2.0): two files written before any prose. `claims.json`
+  locks the checked numbers, exact group names and ruled-out wording;
+  `outline.md` fixes sections, length and what goes to the supplement. A new
+  script, `check-claims.mjs`, checks a built text against the lock.
 
 ## [0.2.0] - 2026-09-04
 

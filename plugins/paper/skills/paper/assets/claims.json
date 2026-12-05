@@ -1,0 +1,42 @@
+{
+  "paper": "TODO short working title",
+  "samples": [
+    {
+      "id": "TODO-short-id",
+      "n": 0,
+      "label": "TODO the exact words used for this group everywhere in the paper",
+      "source": "TODO the file, and how the count was made"
+    }
+  ],
+  "numbers": [
+    {
+      "id": "TODO-short-id",
+      "value": "0.0",
+      "unit": "%",
+      "count": 0,
+      "of": "TODO-short-id of the sample this is a share of",
+      "says": "TODO what this number is, in the words the paper uses",
+      "source": "TODO the results file, and the script that made it"
+    }
+  ],
+  "ignore": ["95", "0.05", "0.01", "0.001"],
+  "terms": [
+    {
+      "use": "TODO the one term the paper uses",
+      "not": ["TODO a second word for the same thing that must not appear"]
+    }
+  ],
+  "banned": [
+    {
+      "phrase": "TODO a word or phrase the design rules out",
+      "because": "TODO the line of intake B5 that rules it out"
+    }
+  ],
+  "watch": [
+    { "phrase": "robust" },
+    { "phrase": "prove*" },
+    { "phrase": "confirm*" },
+    { "phrase": "clearly" },
+    { "phrase": "under any assumption" }
+  ]
+}
