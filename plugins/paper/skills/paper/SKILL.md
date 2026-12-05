@@ -65,6 +65,7 @@ paper stands. Then:
 | Ceiling verdict is go, the author wants the paper improved | Stage 3 |
 | The author asks "is it ready?" or wants to submit | Stage 4 |
 | A version arrives from another tool | "A version made elsewhere", below |
+| The author wants another tool to try the paper | "Handing the paper to another tool", below |
 | An existing manuscript, no files from this skill | Stage 1, filled from the manuscript |
 
 Do not start drafting or scoring while a "needed first" intake item is open.
@@ -168,6 +169,26 @@ fresh reviewers, and only then compare. Take what is better in it (often new
 evidence or a sharper claim) into the next round from the accepted version. Do
 not adopt it wholesale on its own assessment, and do not change rubric to match
 the one it was written for.
+
+Two things go wrong quietly here. A version often arrives with a score
+attached, sometimes on this paper's own rubric and from "two blind reviewers"
+that the writing tool started itself. That is still a tool scoring its own
+work: record it in the note column as its own score, and never put it in a
+table or on a page beside scores from this loop. And tools reuse numbers, so
+two different papers end up called "Version 17". Give the arrival the next
+free number in `versions.md`, whatever its maker called it, and keep the
+maker's label in the note.
+
+## Handing the paper to another tool
+
+When the author wants another tool to try, the package decides what comes
+back. Send one instruction file and make sure nothing else in the package
+contradicts it; an old brief left in the folder that names a journal or an
+analysis will be followed. Say which files are the accepted version, the
+number its output must carry, and what to hand back: the files, a list of what
+changed, and any value that did not reproduce. Do not ask it to score its own
+result. Give the author the full text to paste in one piece, not a
+description of it.
 
 ## Talking to the author
 

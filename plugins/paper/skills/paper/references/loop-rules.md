@@ -105,8 +105,15 @@ words); reading catches the rest:
 - Verdict words with nothing behind them: "robust", "explained", "confirms",
   "a lesser threat".
 - "Under any assumption" where it is under a named set of assumptions.
-- Process language: version numbers, "added in response to review", file
-  names, the names of tools.
+- A test the Methods say was run, with no result in the Results. If three
+  definitions were tried, say what each gave and what held under all of them.
+- Emphasis doing the work of evidence: "crucially", "sharply", "widespread".
+- The same kind of number printed two ways, such as a fraction with its
+  percentage in one place and a rounded cut-off in another. Pick one form.
+- A sentence true only of part of the data, stated without the part: "among
+  respondents", "within the list".
+- Process language: version numbers, "added in response to review", notes to
+  the author, file names, the names of tools.
 - More than a handful of numbers in the abstract.
 - Two or three different terms for the same thing.
 - A statement the newest facts have made untrue.

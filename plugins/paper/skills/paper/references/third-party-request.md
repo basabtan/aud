@@ -25,6 +25,15 @@ Start from `assets/request.md` and save each request in
   exactly that. It is easy to send a request that circles the key point and
   never puts it.
 
+- **Write as a colleague asking for help, not as someone checking their
+  work.** Thank them for what they have already given and ask what it
+  represents, not who is answerable for it. "Which list do these totals come
+  from?" can read as doubt; "So that we describe your figures correctly, do
+  they count everyone who graduated that year?" asks the same thing kindly.
+  Read the request once as the recipient before it goes. A question that
+  sounds like an audit gets a careful non-answer, or none.
+- **Never ask again for something they have sent.** Check `requests/` first.
+
 Show the author the request before it goes. It is sent in the author's name,
 and they know the reader.
 
