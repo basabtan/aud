@@ -189,9 +189,21 @@ try {
     '10.1/retracted': { title: ['RETRACTED: A striking result'], 'updated-by': [{ DOI: '10.1/notice', type: 'retraction', label: 'Retraction' }] },
     '10.1/corrected': { title: ['A careful result'], 'updated-by': [{ DOI: '10.1/erratum', type: 'correction', label: 'Correction' }] },
   };
+  records['10.1/series'] = { title: ['Saudi Arabia'] };
+  const datacite = { '10.2/eu-report': { titles: [{ title: 'Graduate tracking across Europe' }], publicationYear: 2020 } };
   const asked = [];
   const stub = async (url, init) => {
     asked.push(init?.headers?.['User-Agent']);
+    if (url.includes('doi.org/api/handles/')) {
+      const doi = decodeURIComponent(url.split('/handles/')[1]);
+      return { status: 200, ok: true, json: async () => ({ responseCode: doi === '10.3/eu-op' ? 1 : 100 }) };
+    }
+    if (url.includes('api.datacite.org')) {
+      const doi = decodeURIComponent(url.split('/dois/')[1]);
+      return datacite[doi]
+        ? { status: 200, ok: true, json: async () => ({ data: { attributes: datacite[doi] } }) }
+        : { status: 404, ok: false, json: async () => ({}) };
+    }
     const doi = decodeURIComponent(url.split('/works/')[1]);
     return records[doi]
       ? { status: 200, ok: true, json: async () => ({ message: records[doi] }) }
@@ -204,6 +216,10 @@ try {
     { key: 'corrected', doi: '10.1/corrected' },
     { key: 'invented', doi: '10.1/never-existed' },
     { key: 'no-doi', doi: '' },
+    { key: 'eu', doi: '10.2/eu-report', title: 'Graduate tracking across Europe' },
+    { key: 'eu-op', doi: '10.3/eu-op', title: 'A report with no open title record' },
+    { key: 'series', doi: '10.1/series', title: 'Saudi Arabia: 2016 Article IV consultation' },
+    { key: 'series-wrong', doi: '10.1/series', title: 'Saudi Arabian labour markets in transition' },
   ])), stub);
   const by = Object.fromEntries(checked.map(result => [result.key, result]));
   assert.equal(by.ok.status, 'ok');
@@ -211,7 +227,13 @@ try {
   assert.match(by.retracted.problems[0], /Retraction notice: 10\.1\/notice/);
   assert.equal(by.corrected.status, 'ok', 'a correction is a note, not a problem');
   assert.match(by.corrected.notes[0], /Correction/);
-  assert.match(by.invented.problems[0], /no record of this DOI/);
+  assert.match(by.invented.problems[0], /No registration agency has a record/);
+  assert.match(by['eu-op'].problems[0], /The DOI exists.*check the title by hand/);
+  assert.equal(by.eu.status, 'ok', 'a DOI held by DataCite exists');
+  assert.match(by.eu.notes[0], /DataCite/);
+  assert.equal(by.series.status, 'ok', 'a short series title on record is not a mismatch');
+  assert.match(by.series.notes[0], /shorter/);
+  assert.equal(by['series-wrong'].status, 'problem', 'a different title that only shares words is still a mismatch');
   assert.match(by['no-doi'].problems[0], /No DOI/);
   assert.ok(asked.every(agent => agent && !/@/.test(agent)), 'requests must not carry anyone\'s email address');
   await assert.rejects(checkReferences([{ key: 'x', doi: '10.1/down' }], async () => ({ status: 503, ok: false })), /503/);

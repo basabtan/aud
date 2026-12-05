@@ -237,8 +237,9 @@ Assume the author is an expert in the subject and not a programmer.
   first" item is open.
 - `scripts/combine-scores.mjs` — middle score per dimension, spread, change
   against the accepted version.
-- `scripts/check-references.mjs` — confirm each DOI exists, matches its title
-  and has no retraction notice.
+- `scripts/check-references.mjs` — confirm each DOI exists (Crossref, then
+  DataCite, then the DOI system itself), matches its title and has no
+  retraction notice. References with no DOI are listed for checking by hand.
 - `scripts/check-claims.mjs` — check the lock, and a text against it: sample
   sizes, percentages and decimals not in the lock, replaced terms, ruled-out
   wording.
