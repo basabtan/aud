@@ -120,6 +120,10 @@ try {
   assert.ok(unseen.find(item => item.id === 'A3').open, 'A3 with a link and a date but no one who saw the ranking must stay open');
   const pending = parseIntake(readFileSync(intakePath, 'utf8').replace('Seen at the source: the assistant, 2026-12-05', 'Seen at the source: TODO, 5 December 2026'));
   assert.ok(pending.find(item => item.id === 'A3').open, 'a TODO in the seen line must stay open');
+  const lateTodo = parseIntake(readFileSync(intakePath, 'utf8').replace('Seen at the source: the assistant, 2026-12-05', 'Seen at the source: who TODO, 2026-12-05'));
+  assert.ok(lateTodo.find(item => item.id === 'A3').open, 'a TODO anywhere in the seen line must stay open');
+  const dateOnly = parseIntake(readFileSync(intakePath, 'utf8').replace('Seen at the source: the assistant, 2026-12-05', 'Seen at the source: 2026-12-05'));
+  assert.ok(dateOnly.find(item => item.id === 'A3').open, 'a date with nobody named must stay open');
   const named = parseIntake(readFileSync(intakePath, 'utf8').replace('Seen at the source: the assistant, 2026-12-05', 'Seen at the source: the author, through the library, 5 December 2026'));
   assert.ok(!named.find(item => item.id === 'A3').open, 'A3 seen by a named person on a date must close');
 
@@ -190,6 +194,7 @@ try {
     '10.1/corrected': { title: ['A careful result'], 'updated-by': [{ DOI: '10.1/erratum', type: 'correction', label: 'Correction' }] },
   };
   records['10.1/series'] = { title: ['Saudi Arabia'] };
+  records['10.1/series-sub'] = { title: ['Saudi Arabia'], subtitle: ['2016 Article IV consultation'] };
   const datacite = { '10.2/eu-report': { titles: [{ title: 'Graduate tracking across Europe' }], publicationYear: 2020 } };
   const asked = [];
   const stub = async (url, init) => {
@@ -220,6 +225,8 @@ try {
     { key: 'eu-op', doi: '10.3/eu-op', title: 'A report with no open title record' },
     { key: 'series', doi: '10.1/series', title: 'Saudi Arabia: 2016 Article IV consultation' },
     { key: 'series-wrong', doi: '10.1/series', title: 'Saudi Arabian labour markets in transition' },
+    { key: 'series-sub-wrong', doi: '10.1/series-sub', title: 'Saudi Arabia: 2026 labour market trends and graduate outcomes' },
+    { key: 'series-sub-right', doi: '10.1/series-sub', title: 'Saudi Arabia: 2016 Article IV consultation' },
   ])), stub);
   const by = Object.fromEntries(checked.map(result => [result.key, result]));
   assert.equal(by.ok.status, 'ok');
@@ -234,6 +241,8 @@ try {
   assert.equal(by.series.status, 'ok', 'a short series title on record is not a mismatch');
   assert.match(by.series.notes[0], /shorter/);
   assert.equal(by['series-wrong'].status, 'problem', 'a different title that only shares words is still a mismatch');
+  assert.equal(by['series-sub-wrong'].status, 'problem', 'a recorded subtitle that differs from the citation is a mismatch');
+  assert.equal(by['series-sub-right'].status, 'ok', 'title plus subtitle matching the citation is fine');
   assert.match(by['no-doi'].problems[0], /No DOI/);
   assert.ok(asked.every(agent => agent && !/@/.test(agent)), 'requests must not carry anyone\'s email address');
   await assert.rejects(checkReferences([{ key: 'x', doi: '10.1/down' }], async () => ({ status: 503, ok: false })), /503/);

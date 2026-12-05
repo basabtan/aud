@@ -101,7 +101,9 @@ export async function checkReference(reference, fetchImpl = fetch) {
   if (reference.title) {
     const full = [result.foundTitle, ...(record.subtitle ?? [])].filter(Boolean).join(': ');
     result.titleMatch = Number(Math.max(titleMatch(reference.title, result.foundTitle), titleMatch(reference.title, full)).toFixed(2));
-    if (result.titleMatch < 0.6 && startsWithTitle(reference.title, result.foundTitle)) {
+    // Only when the record has no subtitle: a recorded subtitle that differs
+    // from the citation identifies a different publication in the same series.
+    if (result.titleMatch < 0.6 && !(record.subtitle ?? []).length && startsWithTitle(reference.title, result.foundTitle)) {
       // A report series often records only the short title ("Saudi Arabia")
       // while the citation gives the full one ("Saudi Arabia: 2016 Article IV ...").
       result.notes = [...(result.notes ?? []), `The record's title is shorter: "${result.foundTitle}". The cited title begins with it.`];

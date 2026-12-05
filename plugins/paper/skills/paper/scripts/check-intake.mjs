@@ -55,7 +55,10 @@ const datePattern = new RegExp(`\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b\\d{1,2} ${month} 
 
 export function sourceSeen(answer) {
   const seen = /^Seen at the source:(.*)$/im.exec(answer);
-  return Boolean(seen) && !/^\s*TODO\b/i.test(seen[1]) && datePattern.test(seen[1]);
+  if (!seen || /\bTODO\b/i.test(seen[1]) || !datePattern.test(seen[1])) return false;
+  // Someone must be named, not only a date.
+  const who = seen[1].replace(datePattern, ' ').replace(/[^\p{L}]+/gu, ' ').trim();
+  return /\p{L}{2,}/u.test(who);
 }
 
 // F2 "yes" is settled only when the page brief beside the sheet is filled.
