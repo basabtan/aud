@@ -105,10 +105,13 @@ Answer: TODO
 ## E. Bar and budget
 
 ### E1. What "ready" means [needed first]
-A score on the rubric, a reviewer recommendation, or both.
+A score on the rubric, a reviewer recommendation, or both. Default, unless
+the author's earlier paper set another: 80 of 100, and minor revision or
+better from the middle of three reviewers.
 Answer: TODO
 
 ### E2. May rounds run without checking in [needed first]
+Default: yes, with a report at each stop rule.
 Answer: TODO
 
 ### E3. Budget [can wait]

@@ -19,6 +19,17 @@ independent versions.
 - `paper` plugin (0.2.1): rules for versions and scores that arrive from
   another tool, handing a paper to another tool, the tone of a request to data
   holders, more proofread items, and page access against file access.
+- `paper` plugin (0.3.0): changes from a three-round review against a real
+  paper's history. A page brief (`page.md`) settles the page around the paper
+  at intake. The author batch asks only what cannot be read off the files and
+  lists the rest as assumptions, with the author's own tasks counted at the
+  top (41 questions fell to 4 on a backtest). The intake gate keeps the
+  ranking open until someone has seen it, reads `page.md`, and finds
+  PROPOSED anywhere in an answer. The ceiling check gives ranges, defaults to
+  a narrower claim when the bar sits inside the range, and counts only the
+  points an outside fact really unlocks. The review bundle carries figures
+  and supporting files and no earlier assessment. The reference check asks
+  DataCite and the DOI system before calling a DOI missing.
 
 ## [0.2.0] - 2026-09-04
 

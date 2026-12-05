@@ -54,10 +54,19 @@ every one of them asked once.
    scored round. The aim is one reply to the batch and one yes to the verdict.
    Before sending:
    - Questions are only the "needed first" items you could not settle, plus
-     anything in the files that contradicts the notes. Put every "can wait"
-     answer and every page-brief answer you read off the existing page in one
-     closing line, "I will assume these unless you say otherwise", with the
-     list beneath it. Ask about the page only what cannot be seen on it.
+     anything in the files that contradicts the notes. Everything else goes
+     under one closing line, "I will assume these unless you say otherwise",
+     with the list beneath it: every "can wait" answer, every "needed first"
+     answer you read off the files or took from a default on the sheet (E1,
+     E2), and every page-brief answer read off the existing page or the
+     notes. The author's reply to the batch confirms the whole list; then
+     remove the word PROPOSED from each. Ask about the page only what neither
+     the page nor the notes already say.
+   - Which ranking counts (A2) and what that ranking shows (A3) are one ask:
+     "open the ranking that counts for you and tell me what it shows".
+   - A document the notes mention but the folder lacks is reported at the top
+     as a notice. It becomes a question only when its absence changes a
+     claim.
    - List every action the batch asks of the author: a look-up, a name, a
      document to find, a permission to confirm. Strike anything you can do
      yourself. Ask for a document only when its absence changes a claim, and
@@ -95,9 +104,10 @@ every one of them asked once.
   holder's report. Usually "can wait". Change its tag to [needed first] when
   the paper's design rests on it, for example when a file found in the folder
   would become the main source. Say why in the answer.
-- **D2, co-authors.** A draft that says "the authors", or holds bracketed
-  placeholders such as "[to be added]", may have co-authors the notes do not
-  name. Ask whose they are. Placeholders are never filled or rewritten by
+- **D2, co-authors.** Search every draft for "the authors", "we" and
+  bracketed placeholders such as "[to be added]" before answering D2. Any of
+  them can mean co-authors the notes do not name; if they are there, D2 is a
+  question, not an assumption. Ask whose they are. Placeholders are never filled or rewritten by
   you, whoever owns them.
 - **D1, the author's own items.** Record the list and then leave those items
   alone for the rest of the project. Do not score them, do not count them as

@@ -51,7 +51,9 @@ every report, and use the reviewer's next objection in its place.
 ## 4. List the facts to ask for
 
 Merge intake C3 with whatever the claim tests and the pre-mortem turned up.
-For each fact: who holds it and which claim or dimension it unlocks. Then
+For each fact: who holds it and which claim or dimension it unlocks. Drop
+any the data in hand already answers, then rank the rest by the points they
+really unlock (section 5) and ask for the top three. Then
 write the request (`third-party-request.md`) and put it in the verdict report
 in section 8, so that the author's one reply approves the verdict and the
 request together, and it goes the same day. Replies take days; do not let the

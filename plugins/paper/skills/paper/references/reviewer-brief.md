@@ -21,7 +21,13 @@ One folder per round, containing only:
 
 - the manuscript as text, and every page as an image
 - the supplement, the same way
+- every figure the journal receives as a separate file (as an image), and
+  every other supporting file the paper names (data tables, code), unpacked
 - `rubric.md`, `benchmarks.md`, `requirements.md`
+
+A reviewer who cannot see a figure or a data file the paper cites marks the
+paper down for it, and that lost score is the bundle's fault, not the
+paper's. Check the paper's list of supporting files against the folder.
 
 Before starting any reviewer, list the folder and confirm every one of those
 is present. A reviewer who starts without the rubric produces a review that
@@ -29,6 +35,13 @@ has to be thrown away.
 
 Reviewers do not see earlier versions, earlier scores, earlier reviews, the
 change log, each other, or which tool wrote the text.
+
+That includes what hides inside the three working files. `requirements.md`
+as kept by the loop carries a status and evidence column written against an
+earlier version ("met", "checked against version 16"). The bundle copy keeps
+only the journal's requirements: drop those columns and any line naming a
+version. Read the bundle copies of all three files once for version numbers
+and scores before starting the reviewers.
 
 ## Brief
 
