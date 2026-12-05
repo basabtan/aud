@@ -34,7 +34,11 @@ export function parseIntake(text) {
     }
     if (inAnswer) current.answer = `${current.answer}\n${line}`.trim();
   }
-  for (const item of items) item.open = item.answer === '' || /^TODO\b/i.test(item.answer);
+  for (const item of items) {
+    // PROPOSED: an answer the assistant suggests and the author has not yet confirmed.
+    item.proposed = /^PROPOSED\b/i.test(item.answer);
+    item.open = item.answer === '' || /^TODO\b/i.test(item.answer) || item.proposed;
+  }
   return items;
 }
 
@@ -43,6 +47,7 @@ export function summarise(items) {
   return {
     total: items.length,
     answered: items.length - open.length,
+    proposed: items.filter(item => item.proposed).map(({ id, title }) => ({ id, title })),
     neededFirstOpen: open.filter(item => item.need === 'needed first').map(({ id, title }) => ({ id, title })),
     canWaitOpen: open.filter(item => item.need === 'can wait').map(({ id, title }) => ({ id, title })),
   };
@@ -72,14 +77,16 @@ function main(argv) {
   if (json) {
     console.log(JSON.stringify({ ready, ...summary }, null, 2));
   } else {
+    const waiting = new Set(summary.proposed.map(item => item.id));
+    const line = item => `  ${item.id}  ${item.title}${waiting.has(item.id) ? '  (proposed, waiting for the author to confirm)' : ''}`;
     console.log(`Intake: ${summary.answered} of ${summary.total} answered.`);
     if (summary.neededFirstOpen.length) {
       console.log('Needed first, still open:');
-      for (const item of summary.neededFirstOpen) console.log(`  ${item.id}  ${item.title}`);
+      for (const item of summary.neededFirstOpen) console.log(line(item));
     }
     if (summary.canWaitOpen.length) {
       console.log('Can wait, still open:');
-      for (const item of summary.canWaitOpen) console.log(`  ${item.id}  ${item.title}`);
+      for (const item of summary.canWaitOpen) console.log(line(item));
     }
     console.log(ready ? 'Ready for the ceiling check.' : 'Not ready: answer the "needed first" items before drafting or scoring.');
   }

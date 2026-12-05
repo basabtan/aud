@@ -92,6 +92,16 @@ try {
   const gate = run('check-intake.mjs', [intakePath, '--json']);
   assert.equal(gate.status, 0, gate.stderr);
   assert.equal(JSON.parse(gate.stdout).ready, true);
+
+  // a proposed answer is a suggestion, not a settled one: the gate stays shut
+  const proposedPath = join(root, 'intake-proposed.md');
+  writeFileSync(proposedPath, readFileSync(intakePath, 'utf8').replace('Answer: settled for A1', 'Answer: PROPOSED: the journal named in the notes'));
+  const proposed = summarise(parseIntake(readFileSync(proposedPath, 'utf8')));
+  assert.deepEqual(proposed.neededFirstOpen.map(item => item.id), ['A1']);
+  assert.deepEqual(proposed.proposed.map(item => item.id), ['A1']);
+  const shut = run('check-intake.mjs', [proposedPath]);
+  assert.equal(shut.status, 1, 'a sheet resting on a proposed answer must not pass');
+  assert.match(shut.stdout, /A1 .*waiting for the author to confirm/);
   assert.equal(run('check-intake.mjs', [join(root, 'missing.md')]).status, 2);
   assert.equal(run('check-intake.mjs', [join(root, 'versions.md')]).status, 2, 'a file with no questions must be reported, not passed');
 

@@ -6,7 +6,8 @@ Started: TODO date
 Fill this once, before any drafting or scoring. Items marked "needed first"
 must be answered before the ceiling check. Items marked "can wait" may stay
 open for now. Write "Not applicable" with a reason where a question does not
-fit. Leave "TODO" on anything still open.
+fit. Leave "TODO" on anything still open. An answer that begins "PROPOSED"
+is a suggestion waiting for the author's yes; it still counts as open.
 
 ## A. Target
 

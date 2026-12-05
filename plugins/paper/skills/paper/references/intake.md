@@ -11,6 +11,11 @@ every one of them asked once.
 2. **Read what already exists** before asking anything: the manuscript or
    notes, the data folder, any earlier versions, any assessment from another
    tool. Fill every answer you can and say where each came from.
+   While reading, check that the files match what the notes say: the number of
+   records, the files that are mentioned, the dates. A data file with 8 rows
+   where the notes say 212, or a document that is referred to and not there,
+   goes at the top of the questions. It is the cheapest fault to catch and the
+   most expensive to build on.
 3. **Look up what can be looked up.** These are yours, not the author's:
    - A3, the ranking. Open the ranking the author named in A2 and record the
      quartile, the subject category, the ranking year, the link and today's
@@ -23,9 +28,17 @@ every one of them asked once.
    - A5, publication fees, from the journal's page.
    - B1, the type of paper, and from it the reporting checklist
      (`existing-tools.md`).
+   When a page cannot be opened (a ranking behind a login, a journal page that
+   blocks automated reading), do not record a search summary as if it were the
+   source. Write the answer as `PROPOSED: <what was seen, and where>` and ask
+   the author to confirm it once through their own access. The item stays
+   open until someone has seen the source.
 4. **Ask the author the rest, once.** One batch, plain words, your recommended
    answer beside each question where you have one, so that most of the reply
    is "yes". Group by section. Do not ask for anything in D1.
+   Write each recommended answer into the sheet as `PROPOSED: ...`. The gate
+   treats a proposed answer as open, so the sheet cannot pass on your own
+   suggestions. When the author says yes, remove the word.
 5. **Write the answers in**, in the author's meaning and close to their words
    for B2 to B5. Those four lines are the claim sheet the whole paper is held
    to; a paraphrase that sounds better but shifts the claim causes exactly the
@@ -50,7 +63,10 @@ every one of them asked once.
   known" is an acceptable answer here; the ceiling check tests it.
 - **D1, the author's own items.** Record the list and then leave those items
   alone for the rest of the project. Do not score them, do not count them as
-  gaps, do not remind the author about them in reports.
+  gaps, do not remind the author about them in reports. When the author names
+  only some of the usual set ("assume ethics is handled"), record what they
+  said, treat the rest of the usual set as theirs too, and note that
+  assumption on the sheet. Do not ask about it; asking is bringing it up.
 - **D4, tools.** Name which tool keeps `versions.md`. Others may produce
   candidates; only one keeps the list.
 - **E1, what "ready" means.** A number on the rubric plus a recommendation,
