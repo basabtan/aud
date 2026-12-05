@@ -117,6 +117,27 @@ threshold changes additionally require explicit policy-change approval.
 | `content-audit` | `/content-audit:content-audit` | What information deserves to exist, once, and at what stage? |
 | `flow-audit` | `/flow-audit:flow-audit` | Can users move from intent to understanding or completion without unnecessary steps or context loss? |
 | `architecture-maintainability-audit` | `/architecture-maintainability-audit:architecture-maintainability-audit` | Can the system be changed safely without violating ownership or dependency boundaries? |
+| `paper` | `/paper:paper` | Is this academic paper settled, sound and ready, and what is the next step? |
+
+### `paper`
+
+The one skill here that is not about an interface. It guides and audits an
+academic paper in four stages, each ending in a file kept with the paper:
+
+1. **Intake** — one sheet, filled once: journal and the ranking that counts,
+   the claim, the evidence in hand, the facts only other people hold, who does
+   what, and what "ready" means. `check-intake.mjs` blocks drafting while a
+   "needed first" answer is open.
+2. **Ceiling check** — what the evidence can and cannot support, a pre-mortem
+   by fresh reviewers, the request to data holders, and a go or no-go.
+3. **Build loop** — a frozen rubric built from the journal's criteria and the
+   matching reporting checklist, three fresh reviewers per round, the middle
+   score, a guard that undoes a worse round, and stop rules.
+4. **Release check** — every claim traced to its evidence, references checked
+   against Crossref, the AI-use statement, and the author's own short list.
+
+It is independent of the `aud` orchestrator and is never selected by it. A
+paper's files live in the paper's own folder, never in this repository.
 
 ### `visual-audit`
 

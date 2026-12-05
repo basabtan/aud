@@ -1,0 +1,78 @@
+# Stage 2: ceiling check
+
+A paper's score is limited by its evidence long before it is limited by its
+wording. The ceiling check finds that limit in an hour, so that rounds are not
+spent polishing toward a score the data cannot reach. Fill
+`<paper-root>/ceiling.md` as you go.
+
+## 1. Inventory the evidence
+
+List every source from intake C1 and C2: what it holds, who made it, how it has
+been checked. Open the files; do not rely on their names. Note anything that
+is a copy, a transcription or a summary of another source, because two files
+that describe the same observations are one piece of evidence, not two.
+
+## 2. Test each claim
+
+Take the claims in intake B4 one at a time. For each:
+
+- What in the evidence supports it?
+- What could overturn it? Think of the standard threats for this type of
+  paper: who is missing from the data, when things were measured, how
+  categories were defined, what was assumed, what else changed at the same
+  time.
+- Can that threat be ruled out with what is in hand? Answer yes, partly or no.
+
+A claim whose main threat cannot be ruled out is not dead. It becomes a
+narrower claim ("among respondents", "under this assumption", "for these
+cases"), and the narrower claim is what the paper should set out to make.
+
+## 3. Pre-mortem review
+
+Start two fresh reviewers. Give each only: the question and contribution (B2,
+B3), the claims allowed and ruled out (B4, B5), the type of paper, the target
+journal, and section 1 of `ceiling.md`. No draft. Ask each for the five
+objections most likely to get this paper rejected as designed, and for each
+objection whether it could be answered with better text, with new analysis of
+the data in hand, only with a fact from outside, or not at all.
+
+This costs minutes and usually names, before a word is drafted, the concern
+that would otherwise be raised in every round.
+
+## 4. List the facts to ask for
+
+Merge intake C3 with whatever the claim tests and the pre-mortem turned up.
+For each fact: who holds it and which claim or dimension it unlocks. Then send
+the request now (`third-party-request.md`). Replies take days; do not let the
+loop start and finish while the one decisive question is still unasked.
+
+## 5. Work out the caps
+
+For each rubric dimension, estimate the best score reachable with what is in
+hand and say what holds it there. Add them up for the expected ceiling now,
+and again assuming the outside facts arrive. Compare with the bar in intake
+E1. Be honest when the ceiling is under the bar: saying so now is the most
+useful thing this stage can do.
+
+The rubric may not be frozen yet at this point. Use the default dimensions in
+`assets/rubric.md`, adjusted to the journal, as a working version.
+
+## 6. Give the verdict
+
+One of four, with a one or two sentence reason:
+
+- **Go.** The ceiling clears the bar with what is in hand.
+- **Go with a narrower claim.** State the claim the paper will make instead,
+  and update intake B3 to B5 once the author agrees.
+- **Wait for facts.** The ceiling clears the bar only with outside facts. Send
+  the request, and say what useful work can be done meanwhile without scoring
+  rounds (data preparation, the number checker, benchmarks, requirements).
+- **Change journal.** The paper is sound but does not fit the target, or the
+  target does not meet the ranking that counts.
+
+## 7. Get the author's decision
+
+Report in plain words (`author-reports.md`): the verdict, the expected ceiling
+against the bar, the facts to request and from whom, and one question. Record
+the decision and date in section 7 of `ceiling.md` and update `handover.md`.
+Do not start the build loop on a verdict the author has not seen.
