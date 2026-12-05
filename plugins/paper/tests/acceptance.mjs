@@ -13,8 +13,8 @@ const script = name => join(skill, 'scripts', name);
 const run = (name, args) => spawnSync(process.execPath, [script(name), ...args], { encoding: 'utf8' });
 
 // --- topology -------------------------------------------------------------
-const references = ['intake', 'ceiling-check', 'lock-and-outline', 'third-party-request', 'rubric', 'reviewer-brief', 'loop-rules', 'release-check', 'author-reports', 'existing-tools'];
-const assets = ['intake.md', 'ceiling.md', 'claims.json', 'outline.md', 'rubric.md', 'benchmarks.md', 'requirements.md', 'versions.md', 'handover.md', 'request.md', 'round-report.md', 'latest.md'];
+const references = ['intake', 'ceiling-check', 'lock-and-outline', 'companion-page', 'third-party-request', 'rubric', 'reviewer-brief', 'loop-rules', 'release-check', 'author-reports', 'existing-tools'];
+const assets = ['intake.md', 'ceiling.md', 'claims.json', 'outline.md', 'page.md', 'rubric.md', 'benchmarks.md', 'requirements.md', 'versions.md', 'handover.md', 'request.md', 'round-report.md', 'latest.md'];
 const scripts = ['new-paper.mjs', 'check-intake.mjs', 'combine-scores.mjs', 'check-references.mjs', 'check-claims.mjs'];
 for (const path of [
   join(plugin, '.claude-plugin', 'plugin.json'),
@@ -75,7 +75,7 @@ try {
   const blank = parseIntake(readFileSync(intakePath, 'utf8'));
   assert.ok(blank.length >= 20, 'intake template lost questions');
   assert.ok(blank.every(item => item.open), 'a fresh sheet must be all open');
-  for (const id of ['A1', 'A2', 'A3', 'B2', 'B3', 'B4', 'B5', 'C1', 'C3', 'D1', 'D4', 'E1']) {
+  for (const id of ['A1', 'A2', 'A3', 'B2', 'B3', 'B4', 'B5', 'C1', 'C3', 'D1', 'D4', 'E1', 'F2']) {
     assert.equal(blank.find(item => item.id === id)?.need, 'needed first', `${id} must be needed first`);
   }
   assert.equal(run('check-intake.mjs', [intakePath]).status, 1, 'a blank sheet must not pass the gate');

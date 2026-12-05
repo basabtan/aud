@@ -76,13 +76,13 @@ every one of them asked once.
   them and report at a stop rule. If not, end each round with one question.
 - **E4, house checks.** The author's own standards. Carry them over from the
   author's previous paper where one exists, and ask only what is new.
-- **F2, companion page.** If the paper gets a page, the default is to reuse an
-  existing one unchanged. Settle audience, public or private, and branding
-  here, because each is otherwise decided after building, one message at a
-  time. Who may open the page and who may download its files are two separate
-  answers; record both, and check each while signed out. If there will be a
-  public and a private page, give them one structure, so that a link or
-  button means the same thing on both.
+- **F2, companion page.** "None" is a complete answer. If the paper gets a
+  page, fill `page.md` in the same batch, mostly as PROPOSED answers read off
+  the existing page the author names (`companion-page.md`). Page decisions
+  left until after building are made one message at a time, and on an
+  earlier paper they were the largest single source of back and forth.
+- **B6, related papers.** Name them. "The other paper" in a later message
+  should never need a question back.
 
 ## An existing manuscript
 

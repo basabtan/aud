@@ -34,6 +34,7 @@ from `assets/` and never overwrites a file that exists.
   ceiling.md         what the evidence supports, and the go or no-go
   claims.json        the lock: checked numbers, exact group names, wording ruled out
   outline.md         sections, word budgets, main text or supplement
+  page.md            the page brief, only if the paper gets a page
   rubric.md          dimensions, weights and anchors, frozen before round 0
   benchmarks.md      five recent papers from the target journal
   requirements.md    the journal's own checklist, item by item
@@ -66,6 +67,7 @@ paper stands. Then:
 | The author asks "is it ready?" or wants to submit | Stage 4 |
 | A version arrives from another tool | "A version made elsewhere", below |
 | The author wants another tool to try the paper | "Handing the paper to another tool", below |
+| The paper's page needs building, changing or updating | `references/companion-page.md`, with `page.md` as the specification |
 | An existing manuscript, no files from this skill | Stage 1, filled from the manuscript |
 
 Do not start drafting or scoring while a "needed first" intake item is open.
@@ -186,8 +188,10 @@ back. Send one instruction file and make sure nothing else in the package
 contradicts it; an old brief left in the folder that names a journal or an
 analysis will be followed. Say which files are the accepted version, the
 number its output must carry, and what to hand back: the files, a list of what
-changed, and any value that did not reproduce. Do not ask it to score its own
-result. Give the author the full text to paste in one piece, not a
+changed, and any value that did not reproduce. Say whether it follows a plan
+given to it or sets its own goal: follow the author's wish if he has stated
+one, otherwise give it the plan, and say so in one line he can overrule. Do
+not hold the package back to ask. Do not ask it to score its own result. Give the author the full text to paste in one piece, not a
 description of it.
 
 ## Talking to the author
@@ -205,6 +209,8 @@ Assume the author is an expert in the subject and not a programmer.
   review, caps and verdict.
 - `references/lock-and-outline.md` — filling `claims.json` and `outline.md`
   before any prose, checking text against the lock, and when either may change.
+- `references/companion-page.md` — the page around the paper: filling the
+  page brief at intake, building and checking the page, when to update it.
 - `references/third-party-request.md` — asking data holders: few questions,
   their language, a reason for each, a tested way back.
 - `references/rubric.md` — building the fixed rubric, benchmarks and

@@ -53,7 +53,9 @@ Answer: TODO
 ### B5. Claims the paper will not make [needed first]
 Answer: TODO
 
-### B6. Overlap with other planned papers [can wait]
+### B6. Related papers [can wait]
+Other papers planned or written from the same data or team, each by name, and
+what this paper takes from it or leaves to it.
 Answer: TODO
 
 ## C. Evidence
@@ -110,7 +112,9 @@ Answer: TODO
 
 ### E4. My own rules for this paper [can wait]
 Anything the paper must satisfy beyond the journal's rules: style of charts,
-length, tone, terms to use or avoid. These become pass or fail house checks.
+length, tone, terms to use or avoid, and the form each version is handed over
+in (a submission file, a reading copy laid out like the journal's papers).
+These become pass or fail house checks.
 Answer: TODO
 
 ## F. Around the paper
@@ -119,7 +123,6 @@ Answer: TODO
 Folder or repository, and where the backup goes.
 Answer: TODO
 
-### F2. Companion page [can wait]
-None, or reuse an existing page as it is. If there is one: who it is for,
-public or private, and whose name and logo it carries.
+### F2. Companion page [needed first]
+"None", or "yes" with the page brief (`page.md`) filled in the same batch.
 Answer: TODO

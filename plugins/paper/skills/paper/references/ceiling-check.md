@@ -42,8 +42,10 @@ that would otherwise be raised in every round.
 ## 4. List the facts to ask for
 
 Merge intake C3 with whatever the claim tests and the pre-mortem turned up.
-For each fact: who holds it and which claim or dimension it unlocks. Then send
-the request now (`third-party-request.md`). Replies take days; do not let the
+For each fact: who holds it and which claim or dimension it unlocks. Then
+write the request (`third-party-request.md`) and put it in the verdict report
+in section 8, so that the author's one reply approves the verdict and the
+request together, and it goes the same day. Replies take days; do not let the
 loop start and finish while the one decisive question is still unasked.
 
 ## 5. Work out the caps
@@ -64,9 +66,10 @@ One of four, with a one or two sentence reason:
 - **Go.** The ceiling clears the bar with what is in hand.
 - **Go with a narrower claim.** State the claim the paper will make instead,
   and update intake B3 to B5 once the author agrees.
-- **Wait for facts.** The ceiling clears the bar only with outside facts. Send
-  the request, and say what useful work can be done meanwhile without scoring
-  rounds (data preparation, the number checker, benchmarks, requirements).
+- **Wait for facts.** The ceiling clears the bar only with outside facts. The
+  request goes on the author's yes, and say what useful work can be done
+  meanwhile without scoring rounds (data preparation, the number checker,
+  benchmarks, requirements).
 - **Change journal.** The paper is sound but does not fit the target, or the
   target does not meet the ranking that counts.
 
@@ -88,9 +91,14 @@ changes; a shape drawn for the wrong journal is drawn twice.
 ## 8. Get the author's decision
 
 Report in plain words (`author-reports.md`): the verdict, the expected ceiling
-against the bar, the facts to request and from whom, and one question. With a
-go verdict, put the outline and the ruled-out wording in the same report, in a
-few lines each, so that one answer settles the verdict, the shape and the
-wording. Record the decision and date in section 7 of `ceiling.md` and at the
-top of `outline.md`, and update `handover.md`. Do not start the build loop on
-a verdict the author has not seen.
+against the bar, the request to the people who hold the missing facts (its
+full text, ready to send), and one question. With a go verdict, put the
+outline and the ruled-out wording in the same report, in a few lines each, so
+that one answer settles the verdict, the request, the shape and the wording.
+That answer and the intake batch are the only two things the author is asked
+for before the first scored round; if intake E2 lets rounds run without
+check-ins, the next report is the first round's.
+
+Record the decision and date in section 7 of `ceiling.md` and at the top of
+`outline.md`, send the request if it was approved, and update `handover.md`.
+Do not start the build loop on a verdict the author has not seen.
