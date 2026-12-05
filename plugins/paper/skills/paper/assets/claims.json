@@ -37,6 +37,9 @@
     { "phrase": "prove*" },
     { "phrase": "confirm*" },
     { "phrase": "clearly" },
+    { "phrase": "crucially" },
+    { "phrase": "sharply" },
+    { "phrase": "widespread" },
     { "phrase": "under any assumption" }
   ]
 }

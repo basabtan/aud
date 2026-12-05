@@ -79,7 +79,10 @@ every one of them asked once.
 - **F2, companion page.** If the paper gets a page, the default is to reuse an
   existing one unchanged. Settle audience, public or private, and branding
   here, because each is otherwise decided after building, one message at a
-  time.
+  time. Who may open the page and who may download its files are two separate
+  answers; record both, and check each while signed out. If there will be a
+  public and a private page, give them one structure, so that a link or
+  button means the same thing on both.
 
 ## An existing manuscript
 

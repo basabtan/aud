@@ -16,6 +16,9 @@ independent versions.
   locks the checked numbers, exact group names and ruled-out wording;
   `outline.md` fixes sections, length and what goes to the supplement. A new
   script, `check-claims.mjs`, checks a built text against the lock.
+- `paper` plugin (0.2.1): rules for versions and scores that arrive from
+  another tool, handing a paper to another tool, the tone of a request to data
+  holders, more proofread items, and page access against file access.
 
 ## [0.2.0] - 2026-09-04
 

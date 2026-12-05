@@ -26,6 +26,12 @@ file and the message short.
 - Say what was checked and what was not. "Every page looked at" or "pages
   with new tables looked at, the rest not yet".
 - When a call was a judgement, say so in one sentence the author can overrule.
+- A score never travels alone. Give its scale, who scored it, and what they
+  were shown. "62 of 80, three fresh reviewers, manuscript and supplement" can
+  be compared with the next one; "about nine points better" cannot.
+- Name every version by its number, what it started from, and whether it is
+  published anywhere. A revision handed over with no number is asked about in
+  the next message.
 
 ## What to leave out
 

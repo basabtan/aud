@@ -1,7 +1,7 @@
 {
   "name": "paper",
   "description": "Guide and audit an academic paper in four stages: an intake sheet that settles journal, claim, evidence and roles before drafting; a ceiling check of what the evidence can support; a scored build loop with fresh reviewers; and a release check of every claim.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": {
     "name": "basabtan"
   }
