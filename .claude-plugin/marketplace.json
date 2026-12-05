@@ -43,6 +43,11 @@
       "name": "architecture-maintainability-audit",
       "source": "./plugins/architecture-maintainability-audit",
       "description": "Audit dependency direction, module ownership, coupling, change amplification, and structural verification seams from repository evidence."
+    },
+    {
+      "name": "paper",
+      "source": "./plugins/paper",
+      "description": "Guide and audit an academic paper: settle journal, claim, evidence and roles first, check what the evidence can support, then score and release-check the manuscript."
     }
   ]
 }

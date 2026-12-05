@@ -4,6 +4,15 @@ All notable framework changes are documented here. This project follows
 Semantic Versioning for the primary AUD framework; specialist plugins may keep
 independent versions.
 
+## [Unreleased]
+
+### Added
+
+- `paper` plugin (0.1.0): a four-stage guide and audit for academic papers
+  (intake sheet, ceiling check, build loop, release check) with templates and
+  four small scripts. It is independent of the `aud` orchestrator and does not
+  change the framework version.
+
 ## [0.2.0] - 2026-09-04
 
 ### Added

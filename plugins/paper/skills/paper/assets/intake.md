@@ -1,0 +1,124 @@
+# Intake sheet
+
+Paper: TODO short working title
+Started: TODO date
+
+Fill this once, before any drafting or scoring. Items marked "needed first"
+must be answered before the ceiling check. Items marked "can wait" may stay
+open for now. Write "Not applicable" with a reason where a question does not
+fit. Leave "TODO" on anything still open.
+
+## A. Target
+
+### A1. Target journal [needed first]
+Answer: TODO
+
+### A2. Which ranking counts, and what level is required [needed first]
+For example: Clarivate JCR or Scopus SJR, which subject category, and who sets
+the requirement (university, funder, promotion rules).
+Answer: TODO
+
+### A3. Ranking checked at the source [needed first]
+Quartile, category, ranking year, link, and the date it was checked.
+Answer: TODO
+
+### A4. Journal's policy on AI help, checked on its own page [needed first]
+What must be disclosed, where, and anything it forbids. Link and date.
+Answer: TODO
+
+### A5. Cost to publish, and who pays [can wait]
+Answer: TODO
+
+### A6. Second-choice journal [can wait]
+Answer: TODO
+
+## B. The paper
+
+### B1. Type of paper [needed first]
+For example: survey or observational study, methods paper, review, case study,
+experiment. This decides which reporting checklist applies.
+Answer: TODO
+
+### B2. The question, in one sentence [needed first]
+Answer: TODO
+
+### B3. The contribution, in one sentence [needed first]
+What a reader in the field will know or be able to do after reading it.
+Answer: TODO
+
+### B4. Claims the paper may make [needed first]
+Answer: TODO
+
+### B5. Claims the paper will not make [needed first]
+Answer: TODO
+
+### B6. Overlap with other planned papers [can wait]
+Answer: TODO
+
+## C. Evidence
+
+### C1. Data and sources in hand [needed first]
+Each one: what it is, where the file is, who made it.
+Answer: TODO
+
+### C2. Documents that describe the data, already held [needed first]
+Questionnaire, codebook, protocol, source report, earlier analysis.
+Answer: TODO
+
+### C3. Facts only someone else holds [needed first]
+Each one: the fact, who holds it, and why a reviewer will want it.
+Write "None known" if so; the ceiling check will test that.
+Answer: TODO
+
+### C4. The people who hold those facts [can wait]
+Who they are, what language they read, how many questions they will answer,
+and how their answers come back.
+Answer: TODO
+
+### C5. Permission to share or reproduce the data and sources [can wait]
+Answer: TODO
+
+## D. Who does what
+
+### D1. Items the author handles alone [needed first]
+These are never scored and never listed as gaps. Usual set: ethics, funding,
+competing interests, author contributions.
+Answer: TODO
+
+### D2. Co-authors, and whose text must not be edited [needed first]
+Answer: TODO
+
+### D3. Who writes the final wording [can wait]
+Answer: TODO
+
+### D4. AI tools allowed to produce versions, and which one keeps the list [needed first]
+Answer: TODO
+
+## E. Bar and budget
+
+### E1. What "ready" means [needed first]
+A score on the rubric, a reviewer recommendation, or both.
+Answer: TODO
+
+### E2. May rounds run without checking in [needed first]
+Answer: TODO
+
+### E3. Budget [can wait]
+The most rounds, or the most time, before stopping to report.
+Answer: TODO
+
+### E4. My own rules for this paper [can wait]
+Anything the paper must satisfy beyond the journal's rules: style of charts,
+length, tone, terms to use or avoid. These become pass or fail house checks.
+Answer: TODO
+
+## F. Around the paper
+
+### F1. Where the paper lives [needed first]
+Folder or repository, and where the backup goes.
+Answer: TODO
+
+### F2. Companion page [can wait]
+None, or reuse an existing page as it is. If there is one: who it is for,
+public or private, and whose name and logo it carries.
+Answer: TODO
