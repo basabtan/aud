@@ -13,8 +13,8 @@ const script = name => join(skill, 'scripts', name);
 const run = (name, args) => spawnSync(process.execPath, [script(name), ...args], { encoding: 'utf8' });
 
 // --- topology -------------------------------------------------------------
-const references = ['intake', 'ceiling-check', 'lock-and-outline', 'third-party-request', 'rubric', 'reviewer-brief', 'loop-rules', 'release-check', 'author-reports', 'existing-tools'];
-const assets = ['intake.md', 'ceiling.md', 'claims.json', 'outline.md', 'rubric.md', 'benchmarks.md', 'requirements.md', 'versions.md', 'handover.md', 'request.md', 'round-report.md', 'latest.md'];
+const references = ['intake', 'ceiling-check', 'lock-and-outline', 'companion-page', 'third-party-request', 'rubric', 'reviewer-brief', 'loop-rules', 'release-check', 'author-reports', 'existing-tools'];
+const assets = ['intake.md', 'ceiling.md', 'claims.json', 'outline.md', 'page.md', 'rubric.md', 'benchmarks.md', 'requirements.md', 'versions.md', 'handover.md', 'request.md', 'round-report.md', 'latest.md'];
 const scripts = ['new-paper.mjs', 'check-intake.mjs', 'combine-scores.mjs', 'check-references.mjs', 'check-claims.mjs'];
 for (const path of [
   join(plugin, '.claude-plugin', 'plugin.json'),
@@ -47,7 +47,7 @@ assert.doesNotMatch(everything, /\bzeal\b|\bKAU\b|alumni|kabli|baders/i, 'skill 
 
 // --- new-paper: scaffolds, and never overwrites ---------------------------
 const { createPaper, layout } = await import(new URL('../skills/paper/scripts/new-paper.mjs', import.meta.url));
-const { parseIntake, summarise } = await import(new URL('../skills/paper/scripts/check-intake.mjs', import.meta.url));
+const { checkPageBrief, parseIntake, summarise } = await import(new URL('../skills/paper/scripts/check-intake.mjs', import.meta.url));
 const { combine } = await import(new URL('../skills/paper/scripts/combine-scores.mjs', import.meta.url));
 const { checkReferences, cleanDoi, parseInput, titleMatch } = await import(new URL('../skills/paper/scripts/check-references.mjs', import.meta.url));
 const { checkLock, checkText, phrasePattern, referenceLines, summarise: summariseClaims, validateLock } = await import(new URL('../skills/paper/scripts/check-claims.mjs', import.meta.url));
@@ -75,17 +75,21 @@ try {
   const blank = parseIntake(readFileSync(intakePath, 'utf8'));
   assert.ok(blank.length >= 20, 'intake template lost questions');
   assert.ok(blank.every(item => item.open), 'a fresh sheet must be all open');
-  for (const id of ['A1', 'A2', 'A3', 'B2', 'B3', 'B4', 'B5', 'C1', 'C3', 'D1', 'D4', 'E1']) {
+  for (const id of ['A1', 'A2', 'A3', 'B2', 'B3', 'B4', 'B5', 'C1', 'C3', 'D1', 'D4', 'E1', 'F2']) {
     assert.equal(blank.find(item => item.id === id)?.need, 'needed first', `${id} must be needed first`);
   }
   assert.equal(run('check-intake.mjs', [intakePath]).status, 1, 'a blank sheet must not pass the gate');
 
   // answer every "needed first" item; leave "can wait" open; use CRLF and a multi-line answer
   let filled = readFileSync(intakePath, 'utf8');
+  const special = {
+    A3: 'settled for A3: Q1, Education, 2025, https://example.org/ranking\nSeen at the source: the assistant, 2026-12-05',
+    F2: 'None',
+  };
   for (const item of blank.filter(entry => entry.need === 'needed first')) {
     filled = filled.replace(
       new RegExp(`(### ${item.id}\\. [^\\n]*\\n(?:[^#\\n][^\\n]*\\n)*?)Answer: TODO`),
-      `$1Answer: settled for ${item.id}\nsecond line`,
+      `$1Answer: ${special[item.id] ?? `settled for ${item.id}\nsecond line`}`,
     );
   }
   writeFileSync(intakePath, filled.replace(/\r?\n/g, '\r\n'));
@@ -107,6 +111,33 @@ try {
   const shut = run('check-intake.mjs', [proposedPath]);
   assert.equal(shut.status, 1, 'a sheet resting on a proposed answer must not pass');
   assert.match(shut.stdout, /A1 .*waiting for the author to confirm/);
+  // PROPOSED later in an answer still holds it open
+  const late = summarise(parseIntake(readFileSync(intakePath, 'utf8').replace('second line', 'Recommended answer below.\nPROPOSED: the plan')));
+  assert.equal(late.neededFirstOpen.length, 1, 'a PROPOSED line inside an answer must keep it open');
+
+  // the ranking is settled only when someone has seen it: a date and a link or a name
+  const unseen = parseIntake(readFileSync(intakePath, 'utf8').replace('Seen at the source: the assistant, 2026-12-05', 'from a search summary, tried 5 December 2026'));
+  assert.ok(unseen.find(item => item.id === 'A3').open, 'A3 with a link and a date but no one who saw the ranking must stay open');
+  const pending = parseIntake(readFileSync(intakePath, 'utf8').replace('Seen at the source: the assistant, 2026-12-05', 'Seen at the source: TODO, 5 December 2026'));
+  assert.ok(pending.find(item => item.id === 'A3').open, 'a TODO in the seen line must stay open');
+  const lateTodo = parseIntake(readFileSync(intakePath, 'utf8').replace('Seen at the source: the assistant, 2026-12-05', 'Seen at the source: who TODO, 2026-12-05'));
+  assert.ok(lateTodo.find(item => item.id === 'A3').open, 'a TODO anywhere in the seen line must stay open');
+  const dateOnly = parseIntake(readFileSync(intakePath, 'utf8').replace('Seen at the source: the assistant, 2026-12-05', 'Seen at the source: 2026-12-05'));
+  assert.ok(dateOnly.find(item => item.id === 'A3').open, 'a date with nobody named must stay open');
+  const named = parseIntake(readFileSync(intakePath, 'utf8').replace('Seen at the source: the assistant, 2026-12-05', 'Seen at the source: the author, through the library, 5 December 2026'));
+  assert.ok(!named.find(item => item.id === 'A3').open, 'A3 seen by a named person on a date must close');
+
+  // a page means the page brief has to be filled too
+  const withPagePath = join(root, 'intake-page.md');
+  writeFileSync(withPagePath, readFileSync(intakePath, 'utf8').replace('Answer: None', 'Answer: yes, a private page'));
+  const pageGate = run('check-intake.mjs', [withPagePath]);
+  assert.equal(pageGate.status, 1, 'F2 yes with a blank page.md must not pass');
+  assert.match(pageGate.stdout, /F2 .*page\.md still has open answers/);
+  const filledPage = checkPageBrief(parseIntake(readFileSync(withPagePath, 'utf8')), '# Page brief\nAnswer: the author only\n');
+  assert.ok(!filledPage.find(item => item.id === 'F2').open, 'a filled page brief must close F2');
+  assert.ok(checkPageBrief(parseIntake(readFileSync(withPagePath, 'utf8')), null).find(item => item.id === 'F2').open, 'a missing page.md must keep F2 open');
+  rmSync(withPagePath);
+
   assert.equal(run('check-intake.mjs', [join(root, 'missing.md')]).status, 2);
   assert.equal(run('check-intake.mjs', [join(root, 'versions.md')]).status, 2, 'a file with no questions must be reported, not passed');
 
@@ -162,9 +193,22 @@ try {
     '10.1/retracted': { title: ['RETRACTED: A striking result'], 'updated-by': [{ DOI: '10.1/notice', type: 'retraction', label: 'Retraction' }] },
     '10.1/corrected': { title: ['A careful result'], 'updated-by': [{ DOI: '10.1/erratum', type: 'correction', label: 'Correction' }] },
   };
+  records['10.1/series'] = { title: ['Saudi Arabia'] };
+  records['10.1/series-sub'] = { title: ['Saudi Arabia'], subtitle: ['2016 Article IV consultation'] };
+  const datacite = { '10.2/eu-report': { titles: [{ title: 'Graduate tracking across Europe' }], publicationYear: 2020 } };
   const asked = [];
   const stub = async (url, init) => {
     asked.push(init?.headers?.['User-Agent']);
+    if (url.includes('doi.org/api/handles/')) {
+      const doi = decodeURIComponent(url.split('/handles/')[1]);
+      return { status: 200, ok: true, json: async () => ({ responseCode: doi === '10.3/eu-op' ? 1 : 100 }) };
+    }
+    if (url.includes('api.datacite.org')) {
+      const doi = decodeURIComponent(url.split('/dois/')[1]);
+      return datacite[doi]
+        ? { status: 200, ok: true, json: async () => ({ data: { attributes: datacite[doi] } }) }
+        : { status: 404, ok: false, json: async () => ({}) };
+    }
     const doi = decodeURIComponent(url.split('/works/')[1]);
     return records[doi]
       ? { status: 200, ok: true, json: async () => ({ message: records[doi] }) }
@@ -177,6 +221,12 @@ try {
     { key: 'corrected', doi: '10.1/corrected' },
     { key: 'invented', doi: '10.1/never-existed' },
     { key: 'no-doi', doi: '' },
+    { key: 'eu', doi: '10.2/eu-report', title: 'Graduate tracking across Europe' },
+    { key: 'eu-op', doi: '10.3/eu-op', title: 'A report with no open title record' },
+    { key: 'series', doi: '10.1/series', title: 'Saudi Arabia: 2016 Article IV consultation' },
+    { key: 'series-wrong', doi: '10.1/series', title: 'Saudi Arabian labour markets in transition' },
+    { key: 'series-sub-wrong', doi: '10.1/series-sub', title: 'Saudi Arabia: 2026 labour market trends and graduate outcomes' },
+    { key: 'series-sub-right', doi: '10.1/series-sub', title: 'Saudi Arabia: 2016 Article IV consultation' },
   ])), stub);
   const by = Object.fromEntries(checked.map(result => [result.key, result]));
   assert.equal(by.ok.status, 'ok');
@@ -184,7 +234,15 @@ try {
   assert.match(by.retracted.problems[0], /Retraction notice: 10\.1\/notice/);
   assert.equal(by.corrected.status, 'ok', 'a correction is a note, not a problem');
   assert.match(by.corrected.notes[0], /Correction/);
-  assert.match(by.invented.problems[0], /no record of this DOI/);
+  assert.match(by.invented.problems[0], /No registration agency has a record/);
+  assert.match(by['eu-op'].problems[0], /The DOI exists.*check the title by hand/);
+  assert.equal(by.eu.status, 'ok', 'a DOI held by DataCite exists');
+  assert.match(by.eu.notes[0], /DataCite/);
+  assert.equal(by.series.status, 'ok', 'a short series title on record is not a mismatch');
+  assert.match(by.series.notes[0], /shorter/);
+  assert.equal(by['series-wrong'].status, 'problem', 'a different title that only shares words is still a mismatch');
+  assert.equal(by['series-sub-wrong'].status, 'problem', 'a recorded subtitle that differs from the citation is a mismatch');
+  assert.equal(by['series-sub-right'].status, 'ok', 'title plus subtitle matching the citation is fine');
   assert.match(by['no-doi'].problems[0], /No DOI/);
   assert.ok(asked.every(agent => agent && !/@/.test(agent)), 'requests must not carry anyone\'s email address');
   await assert.rejects(checkReferences([{ key: 'x', doi: '10.1/down' }], async () => ({ status: 503, ok: false })), /503/);

@@ -20,7 +20,10 @@ the requirement (university, funder, promotion rules).
 Answer: TODO
 
 ### A3. Ranking checked at the source [needed first]
-Quartile, category, ranking year, link, and the date it was checked.
+Quartile, category, ranking year and link. End with a line
+"Seen at the source: <who opened the ranking page>, <date>". A search summary
+is not the source; until someone has opened the ranking itself, leave that
+line as TODO and the gate keeps this item open.
 Answer: TODO
 
 ### A4. Journal's policy on AI help, checked on its own page [needed first]
@@ -53,7 +56,9 @@ Answer: TODO
 ### B5. Claims the paper will not make [needed first]
 Answer: TODO
 
-### B6. Overlap with other planned papers [can wait]
+### B6. Related papers [can wait]
+Other papers planned or written from the same data or team, each by name, and
+what this paper takes from it or leaves to it.
 Answer: TODO
 
 ## C. Evidence
@@ -76,7 +81,9 @@ Who they are, what language they read, how many questions they will answer,
 and how their answers come back.
 Answer: TODO
 
-### C5. Permission to share or reproduce the data and sources [can wait]
+### C5. Permission to use, share or reproduce the data and sources [can wait]
+Change the tag to [needed first] when the paper rests on it, for example
+permission to use the file that will be the main source.
 Answer: TODO
 
 ## D. Who does what
@@ -98,10 +105,13 @@ Answer: TODO
 ## E. Bar and budget
 
 ### E1. What "ready" means [needed first]
-A score on the rubric, a reviewer recommendation, or both.
+A score on the rubric, a reviewer recommendation, or both. Default, unless
+the author's earlier paper set another: 80 of 100, and minor revision or
+better from the middle of three reviewers.
 Answer: TODO
 
 ### E2. May rounds run without checking in [needed first]
+Default: yes, with a report at each stop rule.
 Answer: TODO
 
 ### E3. Budget [can wait]
@@ -110,7 +120,9 @@ Answer: TODO
 
 ### E4. My own rules for this paper [can wait]
 Anything the paper must satisfy beyond the journal's rules: style of charts,
-length, tone, terms to use or avoid. These become pass or fail house checks.
+length, tone, terms to use or avoid, and the form each version is handed over
+in (a submission file, a reading copy laid out like the journal's papers).
+These become pass or fail house checks.
 Answer: TODO
 
 ## F. Around the paper
@@ -119,7 +131,6 @@ Answer: TODO
 Folder or repository, and where the backup goes.
 Answer: TODO
 
-### F2. Companion page [can wait]
-None, or reuse an existing page as it is. If there is one: who it is for,
-public or private, and whose name and logo it carries.
+### F2. Companion page [needed first]
+"None", or "yes" with the page brief (`page.md`) filled in the same batch.
 Answer: TODO

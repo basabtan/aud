@@ -101,10 +101,16 @@ function main(argv) {
     const reviews = files.map(name => JSON.parse(readFileSync(join(resolve(folder), name), 'utf8')));
     const previousFile = option('--previous');
     const previous = previousFile ? JSON.parse(readFileSync(resolve(previousFile), 'utf8')) : null;
-    const text = `${JSON.stringify(combine(reviews, previous), null, 2)}\n`;
+    const result = combine(reviews, previous);
+    const text = `${JSON.stringify(result, null, 2)}\n`;
     const out = option('--out');
-    if (out) writeFileSync(resolve(out), text);
-    else process.stdout.write(text);
+    if (out) {
+      writeFileSync(resolve(out), text);
+      // Say the result in one line, so nobody has to open the file to learn it.
+      console.log(`Middle total ${result.total} (reviewers ${result.reviewerTotals.join(', ')}), ${result.recommendation}. Written to ${out}.`);
+    } else {
+      process.stdout.write(text);
+    }
     return 0;
   } catch (error) {
     console.error(error.message);

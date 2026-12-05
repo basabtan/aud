@@ -3,7 +3,7 @@
 // Exit 0: nothing "needed first" is open. Exit 1: something is. Exit 2: unreadable sheet.
 
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const heading = /^### ([A-Z]\d+)\. (.+?) \[(needed first|can wait)\]\s*$/;
@@ -36,8 +36,41 @@ export function parseIntake(text) {
   }
   for (const item of items) {
     // PROPOSED: an answer the assistant suggests and the author has not yet confirmed.
-    item.proposed = /^PROPOSED\b/i.test(item.answer);
+    // It counts wherever it appears, not only at the start of the answer.
+    item.proposed = /^PROPOSED\b/i.test(item.answer) || /\bPROPOSED\b/.test(item.answer);
     item.open = item.answer === '' || /^TODO\b/i.test(item.answer) || item.proposed;
+    // A3 is a look-up: it is settled only when someone has opened the ranking
+    // itself. Links and dates alone are not enough, because a search summary
+    // carries both. The answer needs a "Seen at the source:" line with who and when.
+    if (item.id === 'A3' && !item.open && !sourceSeen(item.answer)) {
+      item.open = true;
+      item.reason = 'no "Seen at the source:" line with who and when';
+    }
+  }
+  return items;
+}
+
+const month = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
+const datePattern = new RegExp(`\\b\\d{4}-\\d{2}-\\d{2}\\b|\\b\\d{1,2} ${month} \\d{4}\\b|\\b${month} \\d{1,2},? \\d{4}\\b`, 'i');
+
+export function sourceSeen(answer) {
+  const seen = /^Seen at the source:(.*)$/im.exec(answer);
+  if (!seen || /\bTODO\b/i.test(seen[1]) || !datePattern.test(seen[1])) return false;
+  // Someone must be named, not only a date.
+  const who = seen[1].replace(datePattern, ' ').replace(/[^\p{L}]+/gu, ' ').trim();
+  return /\p{L}{2,}/u.test(who);
+}
+
+// F2 "yes" is settled only when the page brief beside the sheet is filled.
+export function checkPageBrief(items, pageText) {
+  const f2 = items.find(item => item.id === 'F2');
+  if (!f2 || f2.open || /^(none|no)\b/i.test(f2.answer)) return items;
+  if (pageText === null) {
+    f2.open = true;
+    f2.reason = 'the paper gets a page, but page.md is missing';
+  } else if (/\bTODO\b|\bPROPOSED\b/.test(pageText)) {
+    f2.open = true;
+    f2.reason = 'the paper gets a page, but page.md still has open answers';
   }
   return items;
 }
@@ -72,13 +105,22 @@ function main(argv) {
     console.error('No intake questions found. The headings must keep the form "### A1. Title [needed first]".');
     return 2;
   }
+  let pageText = null;
+  try {
+    pageText = readFileSync(join(dirname(resolve(file)), 'page.md'), 'utf8');
+  } catch {
+    // no page brief beside the sheet
+  }
+  checkPageBrief(items, pageText);
   const summary = summarise(items);
   const ready = summary.neededFirstOpen.length === 0;
   if (json) {
     console.log(JSON.stringify({ ready, ...summary }, null, 2));
   } else {
     const waiting = new Set(summary.proposed.map(item => item.id));
-    const line = item => `  ${item.id}  ${item.title}${waiting.has(item.id) ? '  (proposed, waiting for the author to confirm)' : ''}`;
+    const reasons = new Map(items.filter(item => item.reason).map(item => [item.id, item.reason]));
+    const note = item => (waiting.has(item.id) ? '  (proposed, waiting for the author to confirm)' : reasons.has(item.id) ? `  (${reasons.get(item.id)})` : '');
+    const line = item => `  ${item.id}  ${item.title}${note(item)}`;
     console.log(`Intake: ${summary.answered} of ${summary.total} answered.`);
     if (summary.neededFirstOpen.length) {
       console.log('Needed first, still open:');

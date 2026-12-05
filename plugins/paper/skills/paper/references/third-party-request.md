@@ -39,9 +39,13 @@ and they know the reader.
 
 ## Getting the answers back
 
-Decide how replies return before sending, and test it end to end with a real
-test reply. A form that saves only in the visitor's own browser, or a send
-button nobody has seen deliver, loses the one reply that mattered.
+Decide how replies return before sending. A form that saves only in the
+visitor's own browser, or a send button nobody has seen deliver, loses the one
+reply that mattered. So when replies come through a form or a page, send a
+real test answer through it yourself, see it arrive where the author reads
+answers, and only then offer the request for sending. That test is your work,
+not a further thing to ask the author. An e-mail sent from the author's own
+address needs no test: replies come back to the author.
 
 ## Recording the reply
 

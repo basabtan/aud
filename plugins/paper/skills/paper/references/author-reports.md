@@ -22,15 +22,15 @@ file and the message short.
 - Plain words. "The paper says more than the data can back up in two places"
   and not "over-claiming relative to the identifying assumptions".
 - No file names, script names or internal labels in the message unless the
-  author needs to open that file.
+  author needs to open, find, send or confirm that file.
 - Say what was checked and what was not. "Every page looked at" or "pages
   with new tables looked at, the rest not yet".
 - When a call was a judgement, say so in one sentence the author can overrule.
 - A score never travels alone. Give its scale, who scored it, and what they
   were shown. "62 of 80, three fresh reviewers, manuscript and supplement" can
   be compared with the next one; "about nine points better" cannot.
-- Name every version by its number, what it started from, and whether it is
-  published anywhere. A revision handed over with no number is asked about in
+- Name every version by its number, what it started from, where its files
+  are, and whether it is published anywhere. A revision handed over with no number is asked about in
   the next message.
 
 ## What to leave out

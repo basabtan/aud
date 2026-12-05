@@ -15,6 +15,7 @@ export const layout = {
   'ceiling.md': 'ceiling.md',
   'claims.json': 'claims.json',
   'outline.md': 'outline.md',
+  'page.md': 'page.md',
   'rubric.md': 'rubric.md',
   'benchmarks.md': 'benchmarks.md',
   'requirements.md': 'requirements.md',

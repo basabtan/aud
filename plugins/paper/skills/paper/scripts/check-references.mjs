@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Check a reference list against the public Crossref service:
+// Check a reference list against the public Crossref service (and DataCite
+// for DOIs Crossref does not hold):
 // does each DOI exist, does its title match the one cited, and does a
 // retraction or correction notice point at it.
 // It does NOT check that a source supports the sentence citing it.
@@ -13,6 +14,8 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const endpoint = 'https://api.crossref.org/works/';
+const dataciteEndpoint = 'https://api.datacite.org/dois/';
+const handleEndpoint = 'https://doi.org/api/handles/';
 const agent = 'paper-skill-reference-check/1.0';
 
 export function cleanDoi(value) {
@@ -39,6 +42,15 @@ export function titleMatch(cited, found) {
   return shared / Math.max(a.size, b.size);
 }
 
+// True when the cited title opens with the whole recorded title, followed by a
+// colon or dash, so the record is the short form of the same title.
+export function startsWithTitle(cited, found) {
+  const norm = value => String(value ?? '').toLowerCase().replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const a = norm(cited);
+  const b = norm(found);
+  return b.length > 0 && a.startsWith(b) && /^\s*[:–—-]/.test(a.slice(b.length));
+}
+
 export function parseInput(text) {
   const trimmed = text.trim();
   if (trimmed.startsWith('[')) {
@@ -60,18 +72,42 @@ export async function checkReference(reference, fetchImpl = fetch) {
     return result;
   }
   const response = await fetchImpl(endpoint + encodeURIComponent(reference.doi), { headers: { 'User-Agent': agent } });
+  let record;
   if (response.status === 404) {
-    result.status = 'problem';
-    result.problems.push('Crossref has no record of this DOI. It may be mistyped, or the reference may not exist.');
-    return result;
+    // Reports from public bodies (EU, OECD, statistics offices) often register
+    // their DOIs with DataCite, not Crossref. Ask there before calling it missing.
+    const datacite = await fetchImpl(dataciteEndpoint + encodeURIComponent(reference.doi), { headers: { 'User-Agent': agent } });
+    if (!datacite.ok) {
+      // Last resort: the DOI system itself says whether the DOI exists at all
+      // (some agencies, such as the EU Publications Office, have no open title record).
+      const handle = await fetchImpl(handleEndpoint + encodeURIComponent(reference.doi), { headers: { 'User-Agent': agent } });
+      const exists = handle.ok && (await handle.json()).responseCode === 1;
+      result.status = 'problem';
+      result.problems.push(exists
+        ? 'The DOI exists, but its agency publishes no title record that can be checked here. Open it and check the title by hand.'
+        : 'No registration agency has a record of this DOI. It may be mistyped, or the reference may not exist.');
+      return result;
+    }
+    const attributes = (await datacite.json()).data?.attributes ?? {};
+    record = { title: [attributes.titles?.[0]?.title ?? null], issued: { 'date-parts': [[attributes.publicationYear ?? null]] } };
+    result.notes = ['Registered with DataCite, not Crossref; retraction notices are not checked there.'];
+  } else if (!response.ok) {
+    throw new Error(`Crossref answered ${response.status} for ${reference.doi}.`);
+  } else {
+    record = (await response.json()).message ?? {};
   }
-  if (!response.ok) throw new Error(`Crossref answered ${response.status} for ${reference.doi}.`);
-  const record = (await response.json()).message ?? {};
   result.foundTitle = record.title?.[0] ?? null;
   result.year = record.issued?.['date-parts']?.[0]?.[0] ?? null;
   if (reference.title) {
-    result.titleMatch = Number(titleMatch(reference.title, result.foundTitle).toFixed(2));
-    if (result.titleMatch < 0.6) {
+    const full = [result.foundTitle, ...(record.subtitle ?? [])].filter(Boolean).join(': ');
+    result.titleMatch = Number(Math.max(titleMatch(reference.title, result.foundTitle), titleMatch(reference.title, full)).toFixed(2));
+    // Only when the record has no subtitle: a recorded subtitle that differs
+    // from the citation identifies a different publication in the same series.
+    if (result.titleMatch < 0.6 && !(record.subtitle ?? []).length && startsWithTitle(reference.title, result.foundTitle)) {
+      // A report series often records only the short title ("Saudi Arabia")
+      // while the citation gives the full one ("Saudi Arabia: 2016 Article IV ...").
+      result.notes = [...(result.notes ?? []), `The record's title is shorter: "${result.foundTitle}". The cited title begins with it.`];
+    } else if (result.titleMatch < 0.6) {
       result.problems.push(`The title on record does not match the one cited: "${result.foundTitle}".`);
     }
   }
