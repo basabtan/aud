@@ -189,8 +189,9 @@ contradicts it; an old brief left in the folder that names a journal or an
 analysis will be followed. Say which files are the accepted version, the
 number its output must carry, and what to hand back: the files, a list of what
 changed, and any value that did not reproduce. Say whether it follows a plan
-given to it or sets its own goal: follow the author's wish if he has stated
-one, otherwise give it the plan, and say so in one line he can overrule. Do
+given to it or sets its own goal: follow the author's stated wish if there is
+one, otherwise give it the plan, and say so in one line the author can
+overrule. Do
 not hold the package back to ask. Do not ask it to score its own result. Give the author the full text to paste in one piece, not a
 description of it.
 
