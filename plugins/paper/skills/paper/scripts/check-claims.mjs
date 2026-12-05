@@ -9,8 +9,17 @@ import { basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const isNumeric = value => (typeof value === 'number' || (typeof value === 'string' && value.trim() !== '')) && Number.isFinite(Number(value));
-const toNumber = value => Number(String(value).replace(/,/g, ''));
+// A manuscript may print a minus sign as "-" or as the typographic "−".
+const toNumber = value => Number(String(value).trim().replace(/,/g, '').replace(/^−/, '-'));
+const isNumeric = value => (typeof value === 'number' || (typeof value === 'string' && value.trim() !== '')) && Number.isFinite(toNumber(value));
+
+// The value of a number found at `index`, with its sign. A dash straight
+// after a digit, letter or bracket is a range or a hyphen, not a minus.
+function signedValue(text, index, digits) {
+  const sign = text[index - 1];
+  const negative = (sign === '-' || sign === '−') && !/[\w)\]%.]/.test(text[index - 2] ?? ' ');
+  return negative ? -toNumber(digits) : toNumber(digits);
+}
 const decimalsOf = value => (String(value).split('.')[1] ?? '').length;
 
 // A phrase matches whole words, across line breaks. A * stands for any
@@ -226,12 +235,15 @@ export function checkText(lock, text, file = 'text') {
     if (toNumber(match[1]) <= 100 && !values.has(toNumber(match[1]))) add('number', match.index, match[1], `${match[1]}% is not in the lock.`);
   }
   const percent = /(?<![\w.,])(\d[\d,]*(?:\.\d+)?)\s*(?:%|percent\b|per\s+cent\b)/gi;
+  const shown = value => String(value).replace('-', '−');
   for (const match of numbers.matchAll(percent)) {
-    if (!values.has(toNumber(match[1]))) add('number', match.index, match[0], `${match[1]}% is not in the lock.`);
+    const value = signedValue(numbers, match.index, match[1]);
+    if (!values.has(value)) add('number', match.index, match[0], `${value < 0 ? shown(`-${match[1]}`) : match[1]}% is not in the lock.`);
   }
   numbers = numbers.replace(percent, blank);
   for (const match of numbers.matchAll(/(?<![\w.,])\d[\d,]*\.\d+/g)) {
-    if (!values.has(toNumber(match[0]))) add('number', match.index, match[0], `${match[0]} is not in the lock.`);
+    const value = signedValue(numbers, match.index, match[0]);
+    if (!values.has(value)) add('number', match.index, match[0], `${value < 0 ? shown(`-${match[0]}`) : match[0]} is not in the lock.`);
   }
 
   return findings.sort((a, b) => a.line - b.line);

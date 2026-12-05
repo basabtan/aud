@@ -262,6 +262,13 @@ try {
   assert.deepEqual(denied.map(finding => finding.kind), ['watch', 'banned']);
   assert.match(denied[0].message, /seems to deny it/);
 
+  // signs count: a negative result must be locked as negative, and a range dash is not a minus
+  const signed = { ...lock, numbers: [...lock.numbers, { id: 'slope', value: '-0.42', says: 'slope', source: 'results/table3.csv', interval: ['−0.61', '-0.23'] }, { id: 'drop', value: '-4.5', unit: '%', says: 'change', source: 'results/table3.csv' }] };
+  assert.deepEqual(validateLock(signed), []);
+  assert.deepEqual(checkText(signed, 'The slope was -0.42 (−0.61 to -0.23), a change of −4.5%. Scores ranged 3.42–61.3.'), []);
+  assert.deepEqual(checkText(signed, 'The slope was 0.42 and the change 4.5%.').map(finding => finding.found), ['4.5%', '0.42']);
+  assert.match(checkText(lock, 'The mean was -3.42.')[0].message, /−3\.42 is not in the lock/);
+
   // a watch word can say what to check
   assert.match(checkText({ ...lock, watch: [{ phrase: 'measured', note: 'say who measured it.' }] }, 'Flow was measured daily.')[0].message, /say who measured it/);
 

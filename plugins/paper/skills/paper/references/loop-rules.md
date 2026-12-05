@@ -17,10 +17,14 @@ whether it did. Read `handover.md` and `versions.md` before every round.
    follows `outline.md` and takes its numbers and group names from
    `claims.json`, not from retyped text.
 4. Fill the `numbers` part of `claims.json` from the results files, and write
-   a number checker for this paper: a script that confirms every locked value
-   against the results files or source counts. `check-claims.mjs` then
-   confirms the built text against the lock. The analysis's own checks test
-   the calculations; these two test the text.
+   a number checker for this paper: a script that pulls every number out of
+   the built manuscript and supplement, whole numbers and table cells
+   included, and confirms each against the results files or source counts. It
+   also confirms every locked value against its results file.
+   `check-claims.mjs` then holds the text to the lock, but it does not read
+   whole numbers in a sentence or a table, so it adds to this checker and
+   never replaces it. The analysis's own checks test the calculations; these
+   two test the text.
 5. Put the working folder under version control and push a backup. A loop
    whose only copy sits on one machine is one accident from gone.
 6. Score the starting version with the full review step. That is the baseline

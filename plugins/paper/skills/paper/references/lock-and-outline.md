@@ -84,9 +84,12 @@ it. It exits 2 when the lock is unfinished or unreadable.
 
 What it cannot see: whole numbers written in a sentence ("212 households
 answered", "651 litres a day"), numbers inside images, and whether a sentence
-means what its number means. The paper's own number checker still traces
-every locked value back to the results files and should cover the whole
-numbers, and the proofread list in `loop-rules.md` still applies.
+means what its number means. The paper's own number checker still pulls every
+number out of the built text, whole numbers and table cells included, and
+traces each back to the results files; this script adds to it and never
+replaces it. The proofread list in `loop-rules.md` still applies. A minus
+sign is read as part of the number, so a result printed with the wrong sign
+is a fault.
 
 It does not check the reference list, from its heading to the next heading,
 table or figure, and it says which lines it left out. It skips table, figure
