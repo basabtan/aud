@@ -3,7 +3,9 @@
 The only list of versions for this paper. Every version from every tool gets
 one row here before anyone calls it better or worse. Numbers run in one series;
 a tool never starts its own, and a number is never used twice. A version made
-elsewhere takes the next free number; its maker's own label goes in the note.
+elsewhere keeps its own number if no row has it; otherwise it takes the next
+number above the highest used anywhere, and its maker's label goes in the note.
+Rows already here are never renumbered.
 
 Status is one of: accepted, candidate, not accepted, superseded.
 Only one row is "accepted" at a time.

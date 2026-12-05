@@ -13,9 +13,11 @@ one message at a time. `assets/page.md`, the page brief, decides them once.
 Intake F2 asks whether the paper gets a page. If yes, copy `assets/page.md`
 into the paper root (`new-paper.mjs` does this) and fill it in the same intake
 batch, not later. Most answers can be proposed from the existing page the
-author names: read it, write each answer as `PROPOSED: ...`, and let the
-author's reply be mostly "yes". Ask outright only for what cannot be seen on
-the existing page: who the readers are, and what is public.
+author names: read it, write each answer as `PROPOSED: ...`, and list
+them under the batch's "I will assume these" line rather than as questions.
+Ask outright only for what cannot be seen on the existing page: who the
+readers are, and what is public. The page should cost the batch one or two
+questions, not a dozen.
 
 ## Building it
 

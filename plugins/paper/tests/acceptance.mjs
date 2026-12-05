@@ -47,7 +47,7 @@ assert.doesNotMatch(everything, /\bzeal\b|\bKAU\b|alumni|kabli|baders/i, 'skill 
 
 // --- new-paper: scaffolds, and never overwrites ---------------------------
 const { createPaper, layout } = await import(new URL('../skills/paper/scripts/new-paper.mjs', import.meta.url));
-const { parseIntake, summarise } = await import(new URL('../skills/paper/scripts/check-intake.mjs', import.meta.url));
+const { checkPageBrief, parseIntake, summarise } = await import(new URL('../skills/paper/scripts/check-intake.mjs', import.meta.url));
 const { combine } = await import(new URL('../skills/paper/scripts/combine-scores.mjs', import.meta.url));
 const { checkReferences, cleanDoi, parseInput, titleMatch } = await import(new URL('../skills/paper/scripts/check-references.mjs', import.meta.url));
 const { checkLock, checkText, phrasePattern, referenceLines, summarise: summariseClaims, validateLock } = await import(new URL('../skills/paper/scripts/check-claims.mjs', import.meta.url));
@@ -82,10 +82,14 @@ try {
 
   // answer every "needed first" item; leave "can wait" open; use CRLF and a multi-line answer
   let filled = readFileSync(intakePath, 'utf8');
+  const special = {
+    A3: 'settled for A3: Q1, Education, 2025, https://example.org/ranking\nSeen at the source: the assistant, 2026-12-05',
+    F2: 'None',
+  };
   for (const item of blank.filter(entry => entry.need === 'needed first')) {
     filled = filled.replace(
       new RegExp(`(### ${item.id}\\. [^\\n]*\\n(?:[^#\\n][^\\n]*\\n)*?)Answer: TODO`),
-      `$1Answer: settled for ${item.id}\nsecond line`,
+      `$1Answer: ${special[item.id] ?? `settled for ${item.id}\nsecond line`}`,
     );
   }
   writeFileSync(intakePath, filled.replace(/\r?\n/g, '\r\n'));
@@ -107,6 +111,29 @@ try {
   const shut = run('check-intake.mjs', [proposedPath]);
   assert.equal(shut.status, 1, 'a sheet resting on a proposed answer must not pass');
   assert.match(shut.stdout, /A1 .*waiting for the author to confirm/);
+  // PROPOSED later in an answer still holds it open
+  const late = summarise(parseIntake(readFileSync(intakePath, 'utf8').replace('second line', 'Recommended answer below.\nPROPOSED: the plan')));
+  assert.equal(late.neededFirstOpen.length, 1, 'a PROPOSED line inside an answer must keep it open');
+
+  // the ranking is settled only when someone has seen it: a date and a link or a name
+  const unseen = parseIntake(readFileSync(intakePath, 'utf8').replace('Seen at the source: the assistant, 2026-12-05', 'from a search summary, tried 5 December 2026'));
+  assert.ok(unseen.find(item => item.id === 'A3').open, 'A3 with a link and a date but no one who saw the ranking must stay open');
+  const pending = parseIntake(readFileSync(intakePath, 'utf8').replace('Seen at the source: the assistant, 2026-12-05', 'Seen at the source: TODO, 5 December 2026'));
+  assert.ok(pending.find(item => item.id === 'A3').open, 'a TODO in the seen line must stay open');
+  const named = parseIntake(readFileSync(intakePath, 'utf8').replace('Seen at the source: the assistant, 2026-12-05', 'Seen at the source: the author, through the library, 5 December 2026'));
+  assert.ok(!named.find(item => item.id === 'A3').open, 'A3 seen by a named person on a date must close');
+
+  // a page means the page brief has to be filled too
+  const withPagePath = join(root, 'intake-page.md');
+  writeFileSync(withPagePath, readFileSync(intakePath, 'utf8').replace('Answer: None', 'Answer: yes, a private page'));
+  const pageGate = run('check-intake.mjs', [withPagePath]);
+  assert.equal(pageGate.status, 1, 'F2 yes with a blank page.md must not pass');
+  assert.match(pageGate.stdout, /F2 .*page\.md still has open answers/);
+  const filledPage = checkPageBrief(parseIntake(readFileSync(withPagePath, 'utf8')), '# Page brief\nAnswer: the author only\n');
+  assert.ok(!filledPage.find(item => item.id === 'F2').open, 'a filled page brief must close F2');
+  assert.ok(checkPageBrief(parseIntake(readFileSync(withPagePath, 'utf8')), null).find(item => item.id === 'F2').open, 'a missing page.md must keep F2 open');
+  rmSync(withPagePath);
+
   assert.equal(run('check-intake.mjs', [join(root, 'missing.md')]).status, 2);
   assert.equal(run('check-intake.mjs', [join(root, 'versions.md')]).status, 2, 'a file with no questions must be reported, not passed');
 

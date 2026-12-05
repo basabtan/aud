@@ -20,7 +20,10 @@ the requirement (university, funder, promotion rules).
 Answer: TODO
 
 ### A3. Ranking checked at the source [needed first]
-Quartile, category, ranking year, link, and the date it was checked.
+Quartile, category, ranking year and link. End with a line
+"Seen at the source: <who opened the ranking page>, <date>". A search summary
+is not the source; until someone has opened the ranking itself, leave that
+line as TODO and the gate keeps this item open.
 Answer: TODO
 
 ### A4. Journal's policy on AI help, checked on its own page [needed first]
@@ -78,7 +81,9 @@ Who they are, what language they read, how many questions they will answer,
 and how their answers come back.
 Answer: TODO
 
-### C5. Permission to share or reproduce the data and sources [can wait]
+### C5. Permission to use, share or reproduce the data and sources [can wait]
+Change the tag to [needed first] when the paper rests on it, for example
+permission to use the file that will be the main source.
 Answer: TODO
 
 ## D. Who does what

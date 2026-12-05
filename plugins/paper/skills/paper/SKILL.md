@@ -84,7 +84,10 @@ Read `references/intake.md`. In short:
    AI-use policy and fees yourself and record the link and the date. The author
    should not be asked for anything you can look up.
 2. Ask the author the rest in one batch, in plain words, with a recommended
-   answer wherever you have one. One round of questions, not a drip.
+   answer wherever you have one. One round of questions, not a drip, and a
+   short one: "can wait" items and page details go in a closing list of
+   assumptions, and the few things only the author can do are counted at the
+   top.
 3. Run `node scripts/check-intake.mjs <paper-root>/intake.md`. Open "can wait"
    items are fine. Open "needed first" items are not.
 
@@ -155,6 +158,9 @@ author the short list of what only they can finish.
   elsewhere". A tool's score of its own work does not count.
 - **Text known to be untrue is never the accepted version**, whatever it
   scores. If a later fact contradicts the accepted text, correct it first.
+- **Personal details stay where they are.** When a source holds names,
+  contact details or ID numbers, never copy them into a working file, an
+  export, a message or a commit. Work from a copy without them.
 - **Keep the AI-use log current** in `handover.md`: which tool did what, and
   what the author checked personally. Journals ask for this at submission and
   it cannot be reconstructed honestly afterwards.
@@ -177,9 +183,11 @@ attached, sometimes on this paper's own rubric and from "two blind reviewers"
 that the writing tool started itself. That is still a tool scoring its own
 work: record it in the note column as its own score, and never put it in a
 table or on a page beside scores from this loop. And tools reuse numbers, so
-two different papers end up called "Version 17". Give the arrival the next
-free number in `versions.md`, whatever its maker called it, and keep the
-maker's label in the note.
+two different papers end up called "Version 17". Keep a version's own number
+when nothing else in `versions.md` has it, so the files and the list agree.
+When the number is taken, give the arrival the next number above the highest
+used anywhere, and keep the maker's label in the note. Never renumber
+versions already on the list.
 
 ## Handing the paper to another tool
 
